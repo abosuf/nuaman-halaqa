@@ -61,17 +61,15 @@
         const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
         const SUPABASE_HEADERS = {
             'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates,return=minimal'
         };
-        const STORAGE_KEY = 'nuaman_halaqa_app_v10';
+        const STORAGE_KEY = 'nuaman_halaqa_app_v11';
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
         }
 
-        // [id, name, type, ayahs, juzStart, juzEnd]
         const QURAN_SURAHS = [
             [1,"الفاتحة","مكية",7,1,1],[2,"البقرة","مدنية",286,1,3],[3,"آل عمران","مدنية",200,3,4],[4,"النساء","مدنية",176,4,6],
             [5,"المائدة","مدنية",120,6,7],[6,"الأنعام","مكية",165,7,8],[7,"الأعراف","مكية",206,8,9],[8,"الأنفال","مدنية",75,9,10],
@@ -158,7 +156,8 @@
             adminDate: getDateStr(0),
             selectedPlanStudentId: '',
             activeGame: null,
-            cloudStatus: 'syncing'
+            cloudStatus: 'syncing',
+            cloudErrorDetail: ''
         };
 
         let gameTimerInterval = null;
@@ -221,6 +220,11 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students })); } catch (e) {}
         }
 
+        function setCloudError(res, fallbackMsg) {
+            state.cloudStatus = 'error';
+            state.cloudErrorDetail = res ? `HTTP ${res.status}` : fallbackMsg;
+        }
+
         async function saveSettingsCloud() {
             saveLocal();
             try {
@@ -228,9 +232,9 @@
                     method: 'POST', headers: SUPABASE_HEADERS,
                     body: JSON.stringify([{ id: 'main', data: state.settings, updated_at: new Date().toISOString() }])
                 });
-                state.cloudStatus = res.ok ? 'synced' : 'error';
-                if (!res.ok) toast('تعذر مزامنة الإعدادات مع السحابة', 'error');
-            } catch (e) { state.cloudStatus = 'error'; }
+                if (res.ok) { state.cloudStatus = 'synced'; state.cloudErrorDetail = ''; }
+                else { setCloudError(res, 'فشل الحفظ'); toast(`تعذر مزامنة الإعدادات (${state.cloudErrorDetail})`, 'error'); }
+            } catch (e) { setCloudError(null, 'فشل الشبكة'); toast('تعذر الاتصال بقاعدة البيانات', 'error'); }
         }
 
         async function saveStudentCloud(st) {
@@ -241,15 +245,16 @@
                     method: 'POST', headers: SUPABASE_HEADERS,
                     body: JSON.stringify([{ id: st.id, data: st, updated_at: new Date().toISOString() }])
                 });
-                state.cloudStatus = res.ok ? 'synced' : 'error';
-                if (!res.ok) toast('تعذر مزامنة سجل الطالب مع السحابة', 'error');
-            } catch (e) { state.cloudStatus = 'error'; }
+                if (res.ok) { state.cloudStatus = 'synced'; state.cloudErrorDetail = ''; }
+                else { setCloudError(res, 'فشل الحفظ'); toast(`تعذر مزامنة سجل الطالب (${state.cloudErrorDetail})`, 'error'); }
+            } catch (e) { setCloudError(null, 'فشل الشبكة'); }
         }
 
         async function deleteStudentCloud(id) {
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: SUPABASE_HEADERS });
-                if (!res.ok) return toast('تعذر حذف الطالب من السحابة', 'error');
+                if (!res.ok) { setCloudError(res, 'فشل الحذف'); return toast(`تعذر حذف الطالب (${state.cloudErrorDetail})`, 'error'); }
+                state.cloudStatus = 'synced'; state.cloudErrorDetail = '';
                 state.students = state.students.filter(s => s.id !== id);
                 saveLocal();
                 toast('تم حذف الطالب', 'warning');
@@ -269,14 +274,14 @@
                     fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?id=eq.main&select=data`, { headers: SUPABASE_HEADERS }),
                     fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?select=id,data`, { headers: SUPABASE_HEADERS })
                 ]);
-                if (!rSet.ok || !rSt.ok) { state.cloudStatus = 'error'; return; }
+                if (!rSet.ok || !rSt.ok) { setCloudError(!rSet.ok ? rSet : rSt, 'رفض الوصول'); return; }
                 const sRows = await rSet.json();
                 if (sRows[0]?.data) state.settings = { ...DEFAULT_SETTINGS, ...sRows[0].data };
                 const stRows = await rSt.json();
                 state.students = stRows.map(r => { const s = ensureStudent({ id: r.id, ...r.data }); checkMissedStreakReset(s); return s; });
-                state.cloudStatus = 'synced';
+                state.cloudStatus = 'synced'; state.cloudErrorDetail = '';
                 saveLocal();
-            } catch (e) { state.cloudStatus = 'error'; }
+            } catch (e) { setCloudError(null, 'تعذر الوصول'); }
             if (!state.selectedPlanStudentId && state.students.length) state.selectedPlanStudentId = state.students[0].id;
             applyTheme();
         }
@@ -316,6 +321,11 @@
             return f.id <= t.id ? QURAN_SURAHS.filter(s => s.id >= f.id && s.id <= t.id) : QURAN_SURAHS.filter(s => s.id >= t.id && s.id <= f.id).reverse();
         }
 
+        function syncBadgeText() {
+            if (state.cloudStatus === 'synced') return '☁️ متصل بقاعدة البيانات';
+            return `⚠️ غير متزامن${state.cloudErrorDetail ? ` (${escapeHtml(state.cloudErrorDetail)})` : ''}`;
+        }
+
         function renderLogin() {
             const c = getClosingStatus();
             return `
@@ -346,7 +356,7 @@
                     </div>
                 </div>
                 <footer class="py-3 flex items-center justify-between text-[11px] text-muted max-w-5xl w-full mx-auto">
-                    <span>${state.cloudStatus === 'synced' ? '☁️ متصل بقاعدة البيانات' : '⚠️ غير متزامن'}</span>
+                    <span>${syncBadgeText()}</span>
                     <button onclick="openAdminPinModal()" aria-label="دخول المشرف" class="w-8 h-8 rounded-lg flex items-center justify-center opacity-60 hover:opacity-100">🔒</button>
                 </footer>
             </div>`;
@@ -650,7 +660,7 @@
             const sel = state.students.find(s => s.id === state.selectedPlanStudentId) || state.students[0];
             return `
             <header class="border-b border-app p-4 flex flex-wrap justify-between items-center gap-2" style="background:var(--bg-card);">
-                <div class="font-extrabold font-title">${escapeHtml(state.settings.halaqaName)}</div>
+                <div><div class="font-extrabold font-title">${escapeHtml(state.settings.halaqaName)}</div><div class="text-[11px] text-muted">${syncBadgeText()}</div></div>
                 <div class="flex gap-2">
                     ${[['daily','المتابعة'],['plans','الخطط'],['students','الطلاب'],['settings','الإعدادات']].map(([id,l])=>`<button onclick="state.adminTab='${id}';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab===id?'btn-accent':'app-input'}">${l}</button>`).join('')}
                     <button onclick="state.session=null;render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">خروج</button>
