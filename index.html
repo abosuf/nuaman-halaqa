@@ -79,14 +79,11 @@
         .text-muted { color: var(--text-muted); }
         .border-app { border-color: var(--border-color); }
 
-        body.layout-compact .density-pad { padding: 0.85rem !important; }
-        body.layout-compact .density-gap { gap: 0.7rem !important; }
-
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .fade-in { animation: fadeIn 0.22s ease-out forwards; }
     </style>
 </head>
-<body data-theme="emerald" class="layout-comfortable">
+<body data-theme="emerald">
     <div id="toast-box" class="fixed top-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
     <div id="app" class="min-h-screen flex flex-col"></div>
     <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -96,7 +93,6 @@
     <script>
         const SUPABASE_URL = 'https://qrqcxgqqzpvnxwtbcwmd.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
-
         const SUPABASE_HEADERS = {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`,
@@ -136,9 +132,21 @@
             [113,"الفلق","مكية",5,30],[114,"الناس","مكية",6,30]
         ].map(([id, name, type, ayahs, juz]) => ({ id, name, type, ayahs, juz }));
 
-        const GAME_IDS = ['order', 'type', 'guess', 'next', 'memory', 'tf', 'ayahs', 'juz', 'count'];
+        const GAMES_META = [
+            { id: 'order', icon: '🔢', title: 'ترتيب السور', limitText: '5 جولات', desc: 'رتب 4 سور حسب المصحف' },
+            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', limitText: '10 أسئلة', desc: 'تحديد نوع السورة' },
+            { id: 'guess', icon: '🎯', title: 'خمن الرقم', limitText: '10 أسئلة', desc: 'تخمين رقم ترتيب السورة' },
+            { id: 'next', icon: '➡️', title: 'السورة التالية', limitText: '10 أسئلة', desc: 'اختر السورة التالية' },
+            { id: 'memory', icon: '🧠', title: 'ذاكرة السور', limitText: '90 ثانية', desc: 'مطابقة الاسم بالرقم' },
+            { id: 'tf', icon: '⚡', title: 'صح أم خطأ', limitText: '10 أسئلة', desc: 'معلومات قرآنية' },
+            { id: 'ayahs', icon: '🔢', title: 'عدد الآيات', limitText: '10 أسئلة', desc: 'كم آية في السورة؟' },
+            { id: 'juz', icon: '📚', title: 'أجزاء المصحف', limitText: '10 أسئلة', desc: 'في أي جزء تقع السورة؟' },
+            { id: 'count', icon: '✍️', title: 'عدّد لي', limitText: '30 ث / سؤال (3 أسئلة)', desc: 'كتابة من القرآن أو السيرة' }
+        ];
+
+        const GAME_IDS = GAMES_META.map(g => g.id);
         const DEFAULT_GAME_SCORES = Object.fromEntries(GAME_IDS.map(id => [id, 0]));
-        const STORAGE_KEY = 'nuaman_halaqa_app_v6';
+        const STORAGE_KEY = 'nuaman_halaqa_app_v7';
 
         const DEFAULT_SETTINGS = {
             halaqaName: 'حلقة النعمان بن عمرو - مجمع عوف بن مالك',
@@ -147,13 +155,9 @@
             closingTime: '00:00',
             manualLock: 'auto',
             theme: 'emerald',
-            customColor: '#10b981',
             titleFont: 'cairo',
-            mode: 'dark',
-            layout: 'comfortable'
+            mode: 'dark'
         };
-
-        const DEFAULT_STUDENTS = [];
 
         const COUNT_CHALLENGES = [
             { id: 'amma_10', prompt: 'عدّد 10 سور من جزء عم (مفصولة بفاصلة أو سطر)', targetCount: 10, source: 'المصحف الشريف - جزء عم', accepted: QURAN_SURAHS.filter(s => s.juz === 30).map(s => s.name) },
@@ -169,7 +173,7 @@
         function getDateStr(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         }
 
         function ensureStudentStructure(s) {
@@ -178,9 +182,9 @@
             GAME_IDS.forEach(id => { s.gameScores[id] = Number(s.gameScores[id]) || 0; });
             if (!s.plan || typeof s.plan !== 'object') s.plan = { revFrom: '', revTo: '', linkFrom: '', linkTo: '' };
             if (!s.planProgress || typeof s.planProgress !== 'object') s.planProgress = { revIndex: 0, linkIndex: 0 };
+            if (!s.usedQuestions || typeof s.usedQuestions !== 'object') s.usedQuestions = {};
             s.streak = Number(s.streak) || 0;
             s.totalCompletedDays = Number(s.totalCompletedDays) || 0;
-            s.missedDays = Number(s.missedDays) || 0;
             return s;
         }
 
@@ -209,7 +213,6 @@
             session: null,
             studentTab: 'today',
             adminTab: 'daily',
-            adminFilter: 'all',
             adminDate: getDateStr(0),
             selectedPlanStudentId: '',
             activeGame: null,
@@ -281,8 +284,6 @@
             const b = document.body;
             b.setAttribute('data-theme', state.settings.theme || 'emerald');
             b.classList.toggle('light-mode', state.settings.mode === 'light');
-            const fontMap = { cairo: "'Cairo', sans-serif", tajawal: "'Tajawal', sans-serif", readex: "'Readex Pro', sans-serif", naskh: "'Noto Naskh Arabic', serif", amiri: "'Amiri', serif" };
-            b.style.setProperty('--title-font', fontMap[state.settings.titleFont] || fontMap.cairo);
             document.title = state.settings.halaqaName;
         }
 
@@ -351,17 +352,8 @@
                         <div class="app-card rounded-2xl p-6">
                             ${!state.students.length ? `<div class="text-center text-sm text-muted py-4">لا يوجد طلاب مضافون بعد — ادخل من أيقونة القفل لإضافة الطلاب وضبط الرموز.</div>` : `
                             <form onsubmit="handleStudentLogin(event)" class="space-y-4">
-                                <div>
-                                    <label class="block text-sm font-bold mb-1.5">اختر اسمك</label>
-                                    <select id="login-student-id" required class="app-input w-full rounded-xl px-4 py-3 text-sm font-semibold">
-                                        <option value="">-- اختر اسم الطالب --</option>
-                                        ${state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold mb-1.5">الرمز السري (PIN)</label>
-                                    <input id="login-student-pin" type="password" inputmode="numeric" required class="app-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold">
-                                </div>
+                                <div><label class="block text-sm font-bold mb-1.5">اختر اسمك</label><select id="login-student-id" required class="app-input w-full rounded-xl px-4 py-3 text-sm font-semibold"><option value="">-- اختر اسم الطالب --</option>${state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+                                <div><label class="block text-sm font-bold mb-1.5">الرمز السري (PIN)</label><input id="login-student-pin" type="password" inputmode="numeric" required class="app-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold"></div>
                                 <button type="submit" class="btn-accent w-full py-3.5 rounded-xl font-bold text-sm">دخول الطالب</button>
                             </form>`}
                         </div>
@@ -518,19 +510,15 @@
             </div>`;
         }
 
-        const GAMES_META = [
-            { id: 'order', icon: '🔢', title: 'ترتيب السور', desc: 'رتب 4 سور حسب المصحف' },
-            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', desc: 'تحديد نوع السورة' },
-            { id: 'guess', icon: '🎯', title: 'خمن الرقم', desc: 'تخمين رقم السورة' },
-            { id: 'next', icon: '➡️', title: 'السورة التالية', desc: 'اختر السورة التالية' },
-            { id: 'memory', icon: '🧠', title: 'ذاكرة السور', desc: 'مطابقة الاسم بالرقم' },
-            { id: 'tf', icon: '⚡', title: 'صح أم خطأ', desc: 'معلومات قرآنية' },
-            { id: 'ayahs', icon: '🔢', title: 'عدد الآيات', desc: 'كم آية في السورة؟' },
-            { id: 'juz', icon: '📚', title: 'أجزاء المصحف', desc: 'في أي جزء تقع السورة؟' },
-            { id: 'count', icon: '✍️', title: 'عدّد لي (30 ث)', desc: 'كتابة من القرآن أو السيرة' }
-        ];
+        let gameState = {
+            score: 0, questionCount: 0, maxQuestions: 10,
+            question: null, feedback: '',
+            orderItems: [], orderSelected: [], orderRound: 0, maxOrderRounds: 5,
+            memCards: [], memFlipped: [], memMoves: 0, memLock: false, memTimer: 90,
+            usedKeys: new Set(),
+            countPool: [], countIndex: 0, countCurrent: null, countTimer: 30, countRounds: 0, maxCountRounds: 3
+        };
 
-        let gameState = { score: 0, question: null, feedback: '', orderItems: [], orderSelected: [], memCards: [], memFlipped: [], memMoves: 0, memLock: false, usedIds: new Set(), countPool: [], countIndex: 0, countCurrent: null, countTimer: 30 };
         function stopGameTimer() { if (gameTimerInterval) { clearInterval(gameTimerInterval); gameTimerInterval = null; } }
         function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
@@ -549,6 +537,7 @@
                         return `<div class="app-card rounded-2xl p-5 text-center space-y-3 ${used?'opacity-70':''}">
                             <div class="text-3xl">${g.icon}</div>
                             <div class="font-extrabold">${g.title}</div>
+                            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-soft text-accent">${g.limitText}</div>
                             <div class="text-xs text-muted">${g.desc}</div>
                             ${used ? `<div class="rounded-xl py-2 bg-slate-500/20 text-xs font-bold">انتهت محاولة اليوم • ${att.score || 0} نقطة</div>` : `<button onclick="startGame('${g.id}')" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold">بدء المحاولة</button>`}
                         </div>`;
@@ -556,13 +545,13 @@
                 </div>`;
             }
 
-            const exitBtn = `<button onclick="finishAndExitGame(false)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">🚪 خروج كامل وحفظ النتيجة</button>`;
+            const exitBtn = `<button onclick="finishAndExitGame(false)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">🚪 خروج وحفظ النتيجة</button>`;
 
             if (state.activeGame === 'count') {
                 const c = gameState.countCurrent;
                 return `
                 <div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span id="count-timer" class="text-amber-400">${gameState.countTimer} ث</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div>
+                    <div class="flex flex-wrap justify-between items-center gap-2">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span class="text-muted">سؤال ${gameState.countRounds+1}/${gameState.maxCountRounds}</span><span id="game-timer" class="text-amber-400">${gameState.countTimer} ث</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div>
                     <div class="text-lg font-extrabold text-center">${c.prompt}</div>
                     <div class="text-xs text-muted text-center">المصدر: ${c.source}</div>
                     <form onsubmit="submitCountAnswer(event)" class="space-y-3">
@@ -574,15 +563,15 @@
             }
 
             if (state.activeGame === 'memory') {
-                return `<div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold">المحاولات: ${gameState.memMoves}</span></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-3">${gameState.memCards.map((c,i)=>`<button onclick="flipMemoryCard(${i})" class="h-20 rounded-xl font-bold text-xs app-input">${(c.flipped||c.matched)?c.label:'❓'}</button>`).join('')}</div></div>`;
+                return `<div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span id="game-timer" class="text-amber-400">${gameState.memTimer} ث</span><span>المحاولات: ${gameState.memMoves}</span></div></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-3">${gameState.memCards.map((c,i)=>`<button onclick="flipMemoryCard(${i})" class="h-20 rounded-xl font-bold text-xs app-input">${(c.flipped||c.matched)?c.label:'❓'}</button>`).join('')}</div></div>`;
             }
 
             if (state.activeGame === 'order') {
-                return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span></div><div class="text-center text-xs text-muted">اختر السور بالترتيب (${gameState.orderSelected.length}/4)</div><div class="grid grid-cols-2 gap-3">${gameState.orderItems.map(item=>{const p=gameState.orderSelected.some(x=>x.id===item.id);return `<button ${p?'disabled':''} onclick="pickOrderSurah(${item.id})" class="app-input rounded-xl py-4 font-bold text-sm ${p?'opacity-40':''}">سورة ${item.name}</button>`;}).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
+                return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span>جولة ${gameState.orderRound+1}/${gameState.maxOrderRounds}</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div><div class="text-center text-xs text-muted">اختر السور بالترتيب (${gameState.orderSelected.length}/4)</div><div class="grid grid-cols-2 gap-3">${gameState.orderItems.map(item=>{const p=gameState.orderSelected.some(x=>x.id===item.id);return `<button ${p?'disabled':''} onclick="pickOrderSurah(${item.id})" class="app-input rounded-xl py-4 font-bold text-sm ${p?'opacity-40':''}">سورة ${item.name}</button>`;}).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
             }
 
             const q = gameState.question;
-            return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span></div><div class="text-center text-lg font-extrabold">${q.title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${q.options.map(opt=>`<button onclick="answerGame('${String(opt).replace(/'/g,"\\'")}')" class="app-input rounded-xl py-3.5 font-bold text-sm">${opt}</button>`).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
+            return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span>سؤال ${gameState.questionCount}/${gameState.maxQuestions}</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div><div class="text-center text-lg font-extrabold">${q.title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${q.options.map(opt=>`<button onclick="answerGame('${String(opt).replace(/'/g,"\\'")}')" class="app-input rounded-xl py-3.5 font-bold text-sm">${opt}</button>`).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
         }
 
         function startGame(type) {
@@ -596,9 +585,10 @@
 
             stopGameTimer();
             state.activeGame = type;
-            gameState.score = 0;
-            gameState.feedback = '';
-            gameState.usedIds = new Set();
+            gameState.score = 0; gameState.questionCount = 0; gameState.feedback = '';
+            gameState.orderRound = 0; gameState.countRounds = 0;
+            const prevUsed = st.usedQuestions?.[getDateStr(-1)]?.[type] || [];
+            gameState.usedKeys = new Set(prevUsed);
 
             if (type === 'count') startCountChallenge();
             else if (type === 'memory') setupMemoryGame();
@@ -620,11 +610,14 @@
                 } else {
                     log.gameAttempts[type] = { ...prev, played: true, score: prev.scored ? prev.score : 0 };
                 }
+                const today = getDateStr(0);
+                if (!st.usedQuestions[today]) st.usedQuestions[today] = {};
+                st.usedQuestions[today][type] = [...gameState.usedKeys];
                 saveData();
             }
             stopGameTimer();
             state.activeGame = null;
-            if (!silent) { toast(`تم حفظ النتيجة (${gameState.score} نقطة) وإغلاق اللعبة`, 'info'); render(); }
+            if (!silent) { toast(`انتهت المحاولة وحُفظت النتيجة (${gameState.score} نقطة)`, 'info'); render(); }
         }
 
         function normalizeArabic(txt) {
@@ -633,25 +626,24 @@
 
         function startCountChallenge() {
             gameState.countPool = [...COUNT_CHALLENGES].sort(() => Math.random() - 0.5);
-            gameState.countIndex = 0;
+            gameState.countIndex = 0; gameState.countRounds = 0;
             loadNextCountQuestion();
         }
 
         function loadNextCountQuestion() {
             stopGameTimer();
+            if (gameState.countRounds >= gameState.maxCountRounds) { finishAndExitGame(false); return; }
             const item = gameState.countPool[gameState.countIndex % gameState.countPool.length];
             gameState.countCurrent = item;
             gameState.countTimer = 30;
             gameTimerInterval = setInterval(() => {
                 gameState.countTimer -= 1;
-                const el = document.getElementById('count-timer');
+                const el = document.getElementById('game-timer');
                 if (el) el.textContent = `${gameState.countTimer} ث`;
                 if (gameState.countTimer <= 0) {
                     stopGameTimer();
-                    gameState.feedback = `⏱️ انتهى الوقت! المصدر: ${item.source}`;
-                    gameState.countIndex += 1;
-                    loadNextCountQuestion();
-                    render();
+                    gameState.countRounds += 1; gameState.countIndex += 1;
+                    loadNextCountQuestion(); render();
                 }
             }, 1000);
         }
@@ -666,12 +658,11 @@
             if (uniqueCorrect.size >= item.targetCount) {
                 gameState.score += 1;
                 gameState.feedback = `✅ أحسنت! +1 نقطة (المصدر: ${item.source})`;
-                gameState.countIndex += 1;
-                loadNextCountQuestion();
             } else {
-                gameState.feedback = `تحتاج ${item.targetCount} صحيحة (المتحقق: ${uniqueCorrect.size})`;
+                gameState.feedback = `لم يكتمل العدد (${uniqueCorrect.size}/${item.targetCount})`;
             }
-            render();
+            gameState.countRounds += 1; gameState.countIndex += 1;
+            loadNextCountQuestion(); render();
         }
 
         function setupMemoryGame() {
@@ -680,7 +671,14 @@
             const cards = [];
             picked.forEach(s => { cards.push({ pairId: s.id, label: `سورة ${s.name}`, flipped: false, matched: false }); cards.push({ pairId: s.id, label: `رقمها: ${s.id}`, flipped: false, matched: false }); });
             gameState.memCards = cards.sort(() => Math.random() - 0.5);
-            gameState.memFlipped = []; gameState.memMoves = 0; gameState.memLock = false;
+            gameState.memFlipped = []; gameState.memMoves = 0; gameState.memLock = false; gameState.memTimer = 90;
+            stopGameTimer();
+            gameTimerInterval = setInterval(() => {
+                gameState.memTimer -= 1;
+                const el = document.getElementById('game-timer');
+                if (el) el.textContent = `${gameState.memTimer} ث`;
+                if (gameState.memTimer <= 0) finishAndExitGame(false);
+            }, 1000);
         }
 
         function flipMemoryCard(idx) {
@@ -692,7 +690,7 @@
                 const [i1, i2] = gameState.memFlipped; const c1 = gameState.memCards[i1], c2 = gameState.memCards[i2];
                 if (c1.pairId === c2.pairId) {
                     c1.matched = c2.matched = true; gameState.memFlipped = [];
-                    if (gameState.memCards.every(x => x.matched)) { gameState.score = Math.max(5, 30 - gameState.memMoves); finishAndExitGame(false); return; }
+                    if (gameState.memCards.every(x => x.matched)) { gameState.score = Math.max(5, 20 - Math.floor(gameState.memMoves/2)); finishAndExitGame(false); return; }
                     render();
                 } else {
                     gameState.memLock = true;
@@ -709,16 +707,18 @@
                 const chosen = gameState.orderSelected.map(x=>x.id);
                 if (sorted.every((v,i)=>v===chosen[i])) { gameState.score += 1; gameState.feedback = '✅ ترتيب صحيح!'; }
                 else gameState.feedback = '❌ ترتيب غير صحيح';
+                gameState.orderRound += 1;
+                if (gameState.orderRound >= gameState.maxOrderRounds) { finishAndExitGame(false); return; }
                 nextGameQuestion();
             }
             render();
         }
 
         function pickUniqueSurah() {
-            if (gameState.usedIds.size >= 114) gameState.usedIds.clear();
+            if (gameState.usedKeys.size >= 114) gameState.usedKeys.clear();
             let s;
-            do { s = QURAN_SURAHS[randInt(0, 113)]; } while (gameState.usedIds.has(s.id));
-            gameState.usedIds.add(s.id);
+            do { s = QURAN_SURAHS[randInt(0, 113)]; } while (gameState.usedKeys.has(s.id));
+            gameState.usedKeys.add(s.id);
             return s;
         }
 
@@ -727,27 +727,30 @@
             if (type === 'order') {
                 const m = new Map(); while (m.size < 4) { const s = pickUniqueSurah(); m.set(s.id, s); }
                 gameState.orderItems = [...m.values()].sort(() => Math.random() - 0.5); gameState.orderSelected = [];
-            } else if (type === 'type') {
-                const s = pickUniqueSurah();
-                gameState.question = { title: `سورة "${s.name}" هي:`, answer: s.type, options: ['مكية', 'مدنية'] };
-            } else if (type === 'next') {
-                const idx = randInt(0, 112); const s = QURAN_SURAHS[idx]; const answer = QURAN_SURAHS[idx+1].name;
+                return;
+            }
+            if (gameState.questionCount >= gameState.maxQuestions) { finishAndExitGame(false); return; }
+            gameState.questionCount += 1;
+            const s = pickUniqueSurah();
+            if (type === 'type') gameState.question = { title: `سورة "${s.name}" هي:`, answer: s.type, options: ['مكية', 'مدنية'] };
+            else if (type === 'next') {
+                const idx = Math.min(112, Math.max(0, s.id - 1)); const answer = QURAN_SURAHS[idx+1].name;
                 const opts = new Set([answer]); while (opts.size < 4) opts.add(QURAN_SURAHS[randInt(0,113)].name);
                 gameState.question = { title: `ما السورة التي تأتي بعد "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             } else if (type === 'tf') {
-                const s = pickUniqueSurah(); const isTrue = Math.random() > 0.5;
+                const isTrue = Math.random() > 0.5;
                 gameState.question = { title: `سورة "${s.name}" سورة ${isTrue ? s.type : (s.type==='مكية'?'مدنية':'مكية')} — صح أم خطأ؟`, answer: isTrue ? 'صح' : 'خطأ', options: ['صح', 'خطأ'] };
             } else if (type === 'ayahs') {
-                const s = pickUniqueSurah(); const answer = String(s.ayahs);
-                const opts = new Set([answer]); while (opts.size < 4) opts.add(String(QURAN_SURAHS[randInt(0,113)].ayahs));
+                const answer = String(s.ayahs); const opts = new Set([answer]);
+                while (opts.size < 4) opts.add(String(QURAN_SURAHS[randInt(0,113)].ayahs));
                 gameState.question = { title: `كم عدد آيات سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             } else if (type === 'juz') {
-                const s = pickUniqueSurah(); const answer = `الجزء ${s.juz}`;
-                const opts = new Set([answer]); while (opts.size < 4) opts.add(`الجزء ${randInt(1,30)}`);
+                const answer = `الجزء ${s.juz}`; const opts = new Set([answer]);
+                while (opts.size < 4) opts.add(`الجزء ${randInt(1,30)}`);
                 gameState.question = { title: `في أي جزء تقع سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             } else {
-                const s = pickUniqueSurah(); const answer = String(s.id);
-                const opts = new Set([answer]); while (opts.size < 4) opts.add(String(randInt(1,114)));
+                const answer = String(s.id); const opts = new Set([answer]);
+                while (opts.size < 4) opts.add(String(randInt(1,114)));
                 gameState.question = { title: `ما رقم ترتيب سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             }
         }
@@ -807,17 +810,49 @@
             if (!state.students.length) return `<div class="app-card rounded-2xl p-6 text-sm text-muted">أضف طلاباً أولاً من تبويب «الطلاب والرموز».</div>`;
             const sel = state.students.find(s=>s.id===state.selectedPlanStudentId) || state.students[0];
             return `
-            <div class="app-card rounded-2xl p-6 max-w-2xl space-y-4">
-                <select onchange="state.selectedPlanStudentId=this.value;render();" class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold">${state.students.map(s=>`<option value="${s.id}" ${s.id===sel.id?'selected':''}>${s.name}</option>`).join('')}</select>
-                <form onsubmit="saveStudentPlan(event,'${sel.id}')" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-3">
-                        <select id="p-rf" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.revFrom,true)}</select>
-                        <select id="p-rt" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.revTo,true)}</select>
-                        <select id="p-lf" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.linkFrom,true)}</select>
-                        <select id="p-lt" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.linkTo,true)}</select>
+            <div class="space-y-5">
+                <div class="app-card rounded-2xl p-6 max-w-2xl space-y-4">
+                    <h2 class="text-lg font-extrabold">تحديد خطة الطالب</h2>
+                    <select onchange="state.selectedPlanStudentId=this.value;render();" class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold">${state.students.map(s=>`<option value="${s.id}" ${s.id===sel.id?'selected':''}>${s.name}</option>`).join('')}</select>
+                    <form onsubmit="saveStudentPlan(event,'${sel.id}')" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-2 p-3.5 rounded-xl app-input">
+                                <div class="text-xs font-extrabold text-accent">خطة المراجعة (المحفوظ القديم)</div>
+                                <label class="block text-[11px] text-muted">من سورة</label>
+                                <select id="p-rf" class="app-input w-full rounded-xl px-3 py-2 text-sm">${surahOptions(sel.plan.revFrom,true)}</select>
+                                <label class="block text-[11px] text-muted">إلى سورة</label>
+                                <select id="p-rt" class="app-input w-full rounded-xl px-3 py-2 text-sm">${surahOptions(sel.plan.revTo,true)}</select>
+                            </div>
+                            <div class="space-y-2 p-3.5 rounded-xl app-input">
+                                <div class="text-xs font-extrabold text-accent">خطة الربط (تثبيت الترابط)</div>
+                                <label class="block text-[11px] text-muted">من سورة</label>
+                                <select id="p-lf" class="app-input w-full rounded-xl px-3 py-2 text-sm">${surahOptions(sel.plan.linkFrom,true)}</select>
+                                <label class="block text-[11px] text-muted">إلى سورة</label>
+                                <select id="p-lt" class="app-input w-full rounded-xl px-3 py-2 text-sm">${surahOptions(sel.plan.linkTo,true)}</select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">حفظ الخطة</button>
+                    </form>
+                </div>
+
+                <div class="app-card rounded-2xl p-6 space-y-3">
+                    <h3 class="text-base font-extrabold">الخطط المضافة للطلاب</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs sm:text-sm">
+                            <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3">الطالب</th><th class="p-3">المراجعة</th><th class="p-3">الربط</th><th class="p-3">تعديل</th></tr></thead>
+                            <tbody class="divide-y divide-[var(--border-color)]">
+                                ${state.students.map(s => `
+                                    <tr>
+                                        <td class="p-3 font-bold">${s.name}</td>
+                                        <td class="p-3">${s.plan.revFrom && s.plan.revTo ? `${s.plan.revFrom} → ${s.plan.revTo}` : '<span class="text-muted">غير محددة</span>'}</td>
+                                        <td class="p-3">${s.plan.linkFrom && s.plan.linkTo ? `${s.plan.linkFrom} → ${s.plan.linkTo}` : '<span class="text-muted">غير محددة</span>'}</td>
+                                        <td class="p-3"><button onclick="state.selectedPlanStudentId='${s.id}';render();" class="px-3 py-1 rounded-lg bg-accent-soft text-accent text-xs font-bold">اختيار</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
                     </div>
-                    <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">حفظ الخطة</button>
-                </form>
+                </div>
             </div>`;
         }
 
@@ -826,7 +861,7 @@
             const st = state.students.find(s=>s.id===id);
             st.plan = { revFrom: document.getElementById('p-rf').value, revTo: document.getElementById('p-rt').value, linkFrom: document.getElementById('p-lf').value, linkTo: document.getElementById('p-lt').value };
             st.planProgress = { revIndex: 0, linkIndex: 0 };
-            saveData(); toast('تم حفظ الخطة', 'success');
+            saveData(); toast(`تم حفظ خطة ${st.name}`, 'success'); render();
         }
 
         function renderAdminStudents() {
@@ -851,7 +886,7 @@
         function addStudent(e) {
             e.preventDefault();
             const name = document.getElementById('ns-name').value.trim(), pin = document.getElementById('ns-pin').value.trim();
-            state.students.push(ensureStudentStructure({ id: 's-'+Date.now(), name, pin, streak: 0, totalCompletedDays: 0, missedDays: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: {...DEFAULT_GAME_SCORES}, dailyLogs: {} }));
+            state.students.push(ensureStudentStructure({ id: 's-'+Date.now(), name, pin, streak: 0, totalCompletedDays: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: {...DEFAULT_GAME_SCORES}, dailyLogs: {}, usedQuestions: {} }));
             if (!state.selectedPlanStudentId) state.selectedPlanStudentId = state.students[0].id;
             saveData(); toast(`تمت إضافة ${name}`, 'success'); render();
         }
