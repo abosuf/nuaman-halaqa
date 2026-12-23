@@ -58,13 +58,15 @@
 
     <script>
         const SUPABASE_URL = 'https://qrqcxgqqzpvnxwtbcwmd.supabase.co';
+        // ضع هنا مفتاح anon القديم (eyJhbGci...) إذا استمر 401 مع sb_publishable
         const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
         const SUPABASE_HEADERS = {
             'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates,return=minimal'
         };
-        const STORAGE_KEY = 'nuaman_halaqa_app_v11';
+        const STORAGE_KEY = 'nuaman_halaqa_app_v12';
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -222,7 +224,12 @@
 
         function setCloudError(res, fallbackMsg) {
             state.cloudStatus = 'error';
-            state.cloudErrorDetail = res ? `HTTP ${res.status}` : fallbackMsg;
+            const base = res ? `HTTP ${res.status}` : fallbackMsg;
+            if (res && res.status === 401 && SUPABASE_KEY.startsWith('sb_publishable_')) {
+                state.cloudErrorDetail = `${base} — استخدم مفتاح anon (eyJhbGci...)`;
+            } else {
+                state.cloudErrorDetail = base;
+            }
         }
 
         async function saveSettingsCloud() {
@@ -662,6 +669,7 @@
             <header class="border-b border-app p-4 flex flex-wrap justify-between items-center gap-2" style="background:var(--bg-card);">
                 <div><div class="font-extrabold font-title">${escapeHtml(state.settings.halaqaName)}</div><div class="text-[11px] text-muted">${syncBadgeText()}</div></div>
                 <div class="flex gap-2">
+                    <button onclick="loadData().then(()=>render())" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">مزامنة</button>
                     ${[['daily','المتابعة'],['plans','الخطط'],['students','الطلاب'],['settings','الإعدادات']].map(([id,l])=>`<button onclick="state.adminTab='${id}';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab===id?'btn-accent':'app-input'}">${l}</button>`).join('')}
                     <button onclick="state.session=null;render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">خروج</button>
                 </div>
