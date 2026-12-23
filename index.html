@@ -58,8 +58,8 @@
 
     <script>
         const SUPABASE_URL = 'https://qrqcxgqqzpvnxwtbcwmd.supabase.co';
-        // ضع هنا مفتاح anon القديم (eyJhbGci...) إذا استمر 401 مع sb_publishable
-        const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
+        // استبدل القيمة التالية بمفتاح anon / public (الذي يبدأ بـ eyJhbGci...) من Supabase
+        const SUPABASE_KEY = 'ضع_مفتاح_anon_هنا';
         const SUPABASE_HEADERS = {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`,
@@ -225,7 +225,9 @@
         function setCloudError(res, fallbackMsg) {
             state.cloudStatus = 'error';
             const base = res ? `HTTP ${res.status}` : fallbackMsg;
-            if (res && res.status === 401 && SUPABASE_KEY.startsWith('sb_publishable_')) {
+            if (!SUPABASE_KEY || SUPABASE_KEY === 'ضع_مفتاح_anon_هنا') {
+                state.cloudErrorDetail = 'أدخل مفتاح anon في SUPABASE_KEY';
+            } else if (res && res.status === 401 && SUPABASE_KEY.startsWith('sb_publishable_')) {
                 state.cloudErrorDetail = `${base} — استخدم مفتاح anon (eyJhbGci...)`;
             } else {
                 state.cloudErrorDetail = base;
@@ -275,6 +277,12 @@
                 if (raw) { const p = JSON.parse(raw); state.settings = { ...DEFAULT_SETTINGS, ...(p.settings || {}) }; state.students = (p.students || []).map(ensureStudent); }
             } catch (e) {}
             applyTheme();
+
+            if (!SUPABASE_KEY || SUPABASE_KEY === 'ضع_مفتاح_anon_هنا') {
+                setCloudError(null, 'مفتاح غير مضبوط');
+                if (!state.selectedPlanStudentId && state.students.length) state.selectedPlanStudentId = state.students[0].id;
+                return;
+            }
 
             try {
                 const [rSet, rSt] = await Promise.all([
