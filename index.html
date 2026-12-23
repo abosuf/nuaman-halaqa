@@ -94,9 +94,6 @@
     </div>
 
     <script>
-        // ============================================================
-        // إعدادات الربط السحابي مع Supabase
-        // ============================================================
         const SUPABASE_URL = 'https://qrqcxgqqzpvnxwtbcwmd.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
 
@@ -108,38 +105,40 @@
         };
 
         const QURAN_SURAHS = [
-            [1,"الفاتحة","مكية",7],[2,"البقرة","مدنية",286],[3,"آل عمران","مدنية",200],[4,"النساء","مدنية",176],
-            [5,"المائدة","مدنية",120],[6,"الأنعام","مكية",165],[7,"الأعراف","مكية",206],[8,"الأنفال","مدنية",75],
-            [9,"التوبة","مدنية",129],[10,"يونس","مكية",109],[11,"هود","مكية",123],[12,"يوسف","مكية",111],
-            [13,"الرعد","مدنية",43],[14,"إبراهيم","مكية",52],[15,"الحجر","مكية",99],[16,"النحل","مكية",128],
-            [17,"الإسراء","مكية",111],[18,"الكهف","مكية",110],[19,"مريم","مكية",98],[20,"طه","مكية",135],
-            [21,"الأنبياء","مكية",112],[22,"الحج","مدنية",78],[23,"المؤمنون","مكية",118],[24,"النور","مدنية",64],
-            [25,"الفرقان","مكية",77],[26,"الشعراء","مكية",227],[27,"النمل","مكية",93],[28,"القصص","مكية",88],
-            [29,"العنكبوت","مكية",69],[30,"الروم","مكية",60],[31,"لقمان","مكية",34],[32,"السجدة","مكية",30],
-            [33,"الأحزاب","مدنية",73],[34,"سبأ","مكية",54],[35,"فاطر","مكية",45],[36,"يس","مكية",83],
-            [37,"الصافات","مكية",182],[38,"ص","مكية",88],[39,"الزمر","مكية",75],[40,"غافر","مكية",85],
-            [41,"فصلت","مكية",54],[42,"الشورى","مكية",53],[43,"الزخرف","مكية",89],[44,"الدخان","مكية",59],
-            [45,"الجاثية","مكية",37],[46,"الأحقاف","مكية",35],[47,"محمد","مدنية",38],[48,"الفتح","مدنية",29],
-            [49,"الحجرات","مدنية",18],[50,"ق","مكية",45],[51,"الذاريات","مكية",60],[52,"الطور","مكية",49],
-            [53,"النجم","مكية",62],[54,"القمر","مكية",55],[55,"الرحمن","مدنية",78],[56,"الواقعة","مكية",96],
-            [57,"الحديد","مدنية",29],[58,"المجادلة","مدنية",22],[59,"الحشر","مدنية",24],[60,"الممتحنة","مدنية",13],
-            [61,"الصف","مدنية",14],[62,"الجمعة","مدنية",11],[63,"المنافقون","مدنية",11],[64,"التغابن","مدنية",18],
-            [65,"الطلاق","مدنية",12],[66,"التحريم","مدنية",12],[67,"الملك","مكية",30],[68,"القلم","مكية",52],
-            [69,"الحاقة","مكية",52],[70,"المعارج","مكية",44],[71,"نوح","مكية",28],[72,"الجن","مكية",28],
-            [73,"المزمل","مكية",20],[74,"المدثر","مكية",56],[75,"القيامة","مكية",40],[76,"الإنسان","مدنية",31],
-            [77,"المرسلات","مكية",50],[78,"النبأ","مكية",40],[79,"النازعات","مكية",46],[80,"عبس","مكية",42],
-            [81,"التكوير","مكية",29],[82,"الانفطار","مكية",19],[83,"المطففين","مكية",36],[84,"الانشقاق","مكية",25],
-            [85,"البروج","مكية",22],[86,"الطارق","مكية",17],[87,"الأعلى","مكية",19],[88,"الغاشية","مكية",26],
-            [89,"الفجر","مكية",30],[90,"البلد","مكية",20],[91,"الشمس","مكية",15],[92,"الليل","مكية",21],
-            [93,"الضحى","مكية",11],[94,"الشرح","مكية",8],[95,"التين","مكية",8],[96,"العلق","مكية",19],
-            [97,"القدر","مكية",5],[98,"البينة","مدنية",8],[99,"الزلزلة","مدنية",8],[100,"العاديات","مكية",11],
-            [101,"القارعة","مكية",11],[102,"التكاثر","مكية",8],[103,"العصر","مكية",3],[104,"الهمزة","مكية",9],
-            [105,"الفيل","مكية",5],[106,"قريش","مكية",4],[107,"الماعون","مكية",7],[108,"الكوثر","مكية",3],
-            [109,"الكافرون","مكية",6],[110,"النصر","مدنية",3],[111,"المسد","مكية",5],[112,"الإخلاص","مكية",4],
-            [113,"الفلق","مكية",5],[114,"الناس","مكية",6]
-        ].map(([id, name, type, ayahs]) => ({ id, name, type, ayahs }));
+            [1,"الفاتحة","مكية",7,1],[2,"البقرة","مدنية",286,1],[3,"آل عمران","مدنية",200,3],[4,"النساء","مدنية",176,4],
+            [5,"المائدة","مدنية",120,6],[6,"الأنعام","مكية",165,7],[7,"الأعراف","مكية",206,8],[8,"الأنفال","مدنية",75,9],
+            [9,"التوبة","مدنية",129,10],[10,"يونس","مكية",109,11],[11,"هود","مكية",123,11],[12,"يوسف","مكية",111,12],
+            [13,"الرعد","مدنية",43,13],[14,"إبراهيم","مكية",52,13],[15,"الحجر","مكية",99,14],[16,"النحل","مكية",128,14],
+            [17,"الإسراء","مكية",111,15],[18,"الكهف","مكية",110,15],[19,"مريم","مكية",98,16],[20,"طه","مكية",135,16],
+            [21,"الأنبياء","مكية",112,17],[22,"الحج","مدنية",78,17],[23,"المؤمنون","مكية",118,18],[24,"النور","مدنية",64,18],
+            [25,"الفرقان","مكية",77,18],[26,"الشعراء","مكية",227,19],[27,"النمل","مكية",93,19],[28,"القصص","مكية",88,20],
+            [29,"العنكبوت","مكية",69,20],[30,"الروم","مكية",60,21],[31,"لقمان","مكية",34,21],[32,"السجدة","مكية",30,21],
+            [33,"الأحزاب","مدنية",73,21],[34,"سبأ","مكية",54,22],[35,"فاطر","مكية",45,22],[36,"يس","مكية",83,22],
+            [37,"الصافات","مكية",182,23],[38,"ص","مكية",88,23],[39,"الزمر","مكية",75,23],[40,"غافر","مكية",85,24],
+            [41,"فصلت","مكية",54,24],[42,"الشورى","مكية",53,25],[43,"الزخرف","مكية",89,25],[44,"الدخان","مكية",59,25],
+            [45,"الجاثية","مكية",37,25],[46,"الأحقاف","مكية",35,26],[47,"محمد","مدنية",38,26],[48,"الفتح","مدنية",29,26],
+            [49,"الحجرات","مدنية",18,26],[50,"ق","مكية",45,26],[51,"الذاريات","مكية",60,26],[52,"الطور","مكية",49,27],
+            [53,"النجم","مكية",62,27],[54,"القمر","مكية",55,27],[55,"الرحمن","مدنية",78,27],[56,"الواقعة","مكية",96,27],
+            [57,"الحديد","مدنية",29,27],[58,"المجادلة","مدنية",22,28],[59,"الحشر","مدنية",24,28],[60,"الممتحنة","مدنية",13,28],
+            [61,"الصف","مدنية",14,28],[62,"الجمعة","مدنية",11,28],[63,"المنافقون","مدنية",11,28],[64,"التغابن","مدنية",18,28],
+            [65,"الطلاق","مدنية",12,28],[66,"التحريم","مدنية",12,28],[67,"الملك","مكية",30,29],[68,"القلم","مكية",52,29],
+            [69,"الحاقة","مكية",52,29],[70,"المعارج","مكية",44,29],[71,"نوح","مكية",28,29],[72,"الجن","مكية",28,29],
+            [73,"المزمل","مكية",20,29],[74,"المدثر","مكية",56,29],[75,"القيامة","مكية",40,29],[76,"الإنسان","مدنية",31,29],
+            [77,"المرسلات","مكية",50,29],[78,"النبأ","مكية",40,30],[79,"النازعات","مكية",46,30],[80,"عبس","مكية",42,30],
+            [81,"التكوير","مكية",29,30],[82,"الانفطار","مكية",19,30],[83,"المطففين","مكية",36,30],[84,"الانشقاق","مكية",25,30],
+            [85,"البروج","مكية",22,30],[86,"الطارق","مكية",17,30],[87,"الأعلى","مكية",19,30],[88,"الغاشية","مكية",26,30],
+            [89,"الفجر","مكية",30,30],[90,"البلد","مكية",20,30],[91,"الشمس","مكية",15,30],[92,"الليل","مكية",21,30],
+            [93,"الضحى","مكية",11,30],[94,"الشرح","مكية",8,30],[95,"التين","مكية",8,30],[96,"العلق","مكية",19,30],
+            [97,"القدر","مكية",5,30],[98,"البينة","مدنية",8,30],[99,"الزلزلة","مدنية",8,30],[100,"العاديات","مكية",11,30],
+            [101,"القارعة","مكية",11,30],[102,"التكاثر","مكية",8,30],[103,"العصر","مكية",3,30],[104,"الهمزة","مكية",9,30],
+            [105,"الفيل","مكية",5,30],[106,"قريش","مكية",4,30],[107,"الماعون","مكية",7,30],[108,"الكوثر","مكية",3,30],
+            [109,"الكافرون","مكية",6,30],[110,"النصر","مدنية",3,30],[111,"المسد","مكية",5,30],[112,"الإخلاص","مكية",4,30],
+            [113,"الفلق","مكية",5,30],[114,"الناس","مكية",6,30]
+        ].map(([id, name, type, ayahs, juz]) => ({ id, name, type, ayahs, juz }));
 
-        const STORAGE_KEY = 'nuaman_halaqa_app_v4';
+        const GAME_IDS = ['order', 'type', 'guess', 'next', 'memory', 'tf', 'ayahs', 'juz', 'count'];
+        const DEFAULT_GAME_SCORES = Object.fromEntries(GAME_IDS.map(id => [id, 0]));
+        const STORAGE_KEY = 'nuaman_halaqa_app_v6';
 
         const DEFAULT_SETTINGS = {
             halaqaName: 'حلقة النعمان بن عمرو - مجمع عوف بن مالك',
@@ -154,24 +153,29 @@
             layout: 'comfortable'
         };
 
+        const DEFAULT_STUDENTS = [];
+
+        const COUNT_CHALLENGES = [
+            { id: 'amma_10', prompt: 'عدّد 10 سور من جزء عم (مفصولة بفاصلة أو سطر)', targetCount: 10, source: 'المصحف الشريف - جزء عم', accepted: QURAN_SURAHS.filter(s => s.juz === 30).map(s => s.name) },
+            { id: 'tabarak_5', prompt: 'عدّد 5 سور من جزء تبارك (الجزء 29)', targetCount: 5, source: 'المصحف الشريف - جزء تبارك', accepted: QURAN_SURAHS.filter(s => s.juz === 29).map(s => s.name) },
+            { id: 'mubasharoon_5', prompt: 'عدّد 5 من العشرة المبشرين بالجنة', targetCount: 5, source: 'مسند أحمد وسنن الترمذي (صحيح لغيره)', accepted: ['أبو بكر','الصديق','عمر','عمر بن الخطاب','عثمان','عثمان بن عفان','علي','علي بن أبي طالب','طلحة','الزبير','عبد الرحمن بن عوف','سعد بن أبي وقاص','سعيد بن زيد','أبو عبيدة'] },
+            { id: 'wives_5', prompt: 'عدّد 5 من أمهات المؤمنين (زوجات النبي ﷺ)', targetCount: 5, source: 'كتب السيرة والحديث الصحيحة', accepted: ['خديجة','سودة','عائشة','حفصة','زينب بنت جحش','زينب بنت خزيمة','أم سلمة','جويرية','أم حبيبة','صفية','ميمونة'] },
+            { id: 'ghazawat_4', prompt: 'عدّد 4 من غزوات النبي ﷺ', targetCount: 4, source: 'صحيح البخاري والسيرة النبوية', accepted: ['بدر','أحد','الخندق','الأحزاب','خيبر','فتح مكة','حنين','تبوك'] },
+            { id: 'sons_daughters_4', prompt: 'عدّد 4 من أبناء النبي ﷺ وبناته', targetCount: 4, source: 'السيرة النبوية الصحيحة', accepted: ['القاسم','عبد الله','إبراهيم','زينب','رقية','أم كلثوم','فاطمة'] },
+            { id: 'four_caliphs', prompt: 'عدّد الخلفاء الراشدين الأربعة', targetCount: 4, source: 'سنن أبي داود والترمذي (صحيح)', accepted: ['أبو بكر','عمر','عثمان','علي'] },
+            { id: 'muqattaat_5', prompt: 'عدّد 5 سور تبدأ بحروف مقطعة', targetCount: 5, source: 'المصحف الشريف', accepted: ['البقرة','آل عمران','الأعراف','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','مريم','طه','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','يس','ص','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','ق','القلم'] }
+        ];
+
         function getDateStr(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
-        const DEFAULT_GAME_SCORES = { order: 0, type: 0, guess: 0, next: 0, memory: 0, tf: 0 };
-
-        const DEFAULT_STUDENTS = [
-            { id: 's1', name: 'محمد العمري', pin: '1111', streak: 10, totalCompletedDays: 10, missedDays: 0, plan: { revFrom: 'النبأ', revTo: 'الناس', linkFrom: 'الملك', linkTo: 'القلم' }, planProgress: { revIndex: 0, linkIndex: 0 }, gameScores: { order: 8, type: 12, guess: 6, next: 9, memory: 15, tf: 14 }, dailyLogs: {} },
-            { id: 's2', name: 'خالد السبيعي', pin: '2222', streak: 8, totalCompletedDays: 8, missedDays: 0, plan: { revFrom: 'الملك', revTo: 'المرسلات', linkFrom: 'النبأ', linkTo: 'التكوير' }, planProgress: { revIndex: 0, linkIndex: 0 }, gameScores: { order: 6, type: 9, guess: 10, next: 7, memory: 12, tf: 11 }, dailyLogs: {} },
-            { id: 's3', name: 'عمر الدوسري', pin: '3333', streak: 2, totalCompletedDays: 6, missedDays: 1, plan: { revFrom: 'الانفطار', revTo: 'الناس', linkFrom: 'الفجر', linkTo: 'الضحى' }, planProgress: { revIndex: 0, linkIndex: 0 }, gameScores: { order: 4, type: 7, guess: 5, next: 6, memory: 10, tf: 8 }, dailyLogs: {} },
-            { id: 's4', name: 'سعد الحربي', pin: '4444', streak: 1, totalCompletedDays: 4, missedDays: 2, plan: { revFrom: '', revTo: '', linkFrom: '', linkTo: '' }, planProgress: { revIndex: 0, linkIndex: 0 }, gameScores: { order: 2, type: 4, guess: 3, next: 2, memory: 0, tf: 5 }, dailyLogs: {} }
-        ];
-
         function ensureStudentStructure(s) {
             if (!s.dailyLogs || typeof s.dailyLogs !== 'object') s.dailyLogs = {};
             if (!s.gameScores || typeof s.gameScores !== 'object') s.gameScores = { ...DEFAULT_GAME_SCORES };
+            GAME_IDS.forEach(id => { s.gameScores[id] = Number(s.gameScores[id]) || 0; });
             if (!s.plan || typeof s.plan !== 'object') s.plan = { revFrom: '', revTo: '', linkFrom: '', linkTo: '' };
             if (!s.planProgress || typeof s.planProgress !== 'object') s.planProgress = { revIndex: 0, linkIndex: 0 };
             s.streak = Number(s.streak) || 0;
@@ -182,37 +186,32 @@
 
         function ensureDayLog(student, dateStr) {
             ensureStudentStructure(student);
-            if (!student.dailyLogs[dateStr]) {
-                student.dailyLogs[dateStr] = { review: null, rabt: null, approved: false, gameAttempts: {} };
-            }
-            const l = student.dailyLogs[dateStr];
-            if (!l.gameAttempts || typeof l.gameAttempts !== 'object') l.gameAttempts = {};
-            if (typeof l.approved !== 'boolean') l.approved = false;
-            return l;
+            if (!student.dailyLogs[dateStr]) student.dailyLogs[dateStr] = { review: null, rabt: null, gameAttempts: {} };
+            if (!student.dailyLogs[dateStr].gameAttempts) student.dailyLogs[dateStr].gameAttempts = {};
+            return student.dailyLogs[dateStr];
         }
 
         function getDayLog(student, dateStr) {
             ensureStudentStructure(student);
-            const l = student.dailyLogs[dateStr] || { review: null, rabt: null, approved: false, gameAttempts: {} };
+            const l = student.dailyLogs[dateStr] || { review: null, rabt: null, gameAttempts: {} };
             if (!l.gameAttempts) l.gameAttempts = {};
             return l;
         }
 
         function getTotalGameScore(student) {
             ensureStudentStructure(student);
-            return Object.values(student.gameScores).reduce((sum, v) => sum + (Number(v) || 0), 0);
+            return GAME_IDS.reduce((sum, id) => sum + (Number(student.gameScores[id]) || 0), 0);
         }
 
         let state = {
             settings: structuredClone(DEFAULT_SETTINGS),
-            students: structuredClone(DEFAULT_STUDENTS),
+            students: [],
             session: null,
             studentTab: 'today',
             adminTab: 'daily',
             adminFilter: 'all',
             adminDate: getDateStr(0),
-            selectedPlanStudentId: 's1',
-            justSubmitted: false,
+            selectedPlanStudentId: '',
             activeGame: null,
             cloudStatus: 'syncing'
         };
@@ -221,150 +220,87 @@
         let gameTimerInterval = null;
 
         function saveLocalBackup() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    settings: state.settings,
-                    students: state.students
-                }));
-            } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students })); } catch (e) {}
         }
 
         async function syncToSupabase() {
             saveLocalBackup();
             try {
                 await fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?on_conflict=id`, {
-                    method: 'POST',
-                    headers: SUPABASE_HEADERS,
+                    method: 'POST', headers: SUPABASE_HEADERS,
                     body: JSON.stringify([{ id: 'main', data: state.settings, updated_at: new Date().toISOString() }])
                 });
-
-                const studentRows = state.students.map(s => ({
-                    id: s.id,
-                    data: ensureStudentStructure(s),
-                    updated_at: new Date().toISOString()
-                }));
-
-                if (studentRows.length) {
+                const rows = state.students.map(s => ({ id: s.id, data: ensureStudentStructure(s), updated_at: new Date().toISOString() }));
+                if (rows.length) {
                     await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?on_conflict=id`, {
-                        method: 'POST',
-                        headers: SUPABASE_HEADERS,
-                        body: JSON.stringify(studentRows)
+                        method: 'POST', headers: SUPABASE_HEADERS, body: JSON.stringify(rows)
                     });
                 }
                 state.cloudStatus = 'synced';
-            } catch (e) {
-                state.cloudStatus = 'offline';
-                console.error('Supabase sync error:', e);
-            }
+            } catch (e) { state.cloudStatus = 'offline'; }
         }
 
         async function deleteStudentFromSupabase(id) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?id=eq.${encodeURIComponent(id)}`, {
-                    method: 'DELETE',
-                    headers: SUPABASE_HEADERS
-                });
-            } catch (e) {}
+            try { await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: SUPABASE_HEADERS }); } catch (e) {}
         }
 
         async function loadData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-                    if (Array.isArray(parsed.students) && parsed.students.length) {
-                        state.students = parsed.students.map(ensureStudentStructure);
-                    }
+                    const p = JSON.parse(raw);
+                    state.settings = { ...DEFAULT_SETTINGS, ...(p.settings || {}) };
+                    if (Array.isArray(p.students)) state.students = p.students.map(ensureStudentStructure);
                 }
             } catch (e) {}
             applyThemeSettings();
 
             try {
-                const [resSettings, resStudents] = await Promise.all([
+                const [rSet, rSt] = await Promise.all([
                     fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?id=eq.main&select=data`, { headers: SUPABASE_HEADERS }),
                     fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?select=id,data`, { headers: SUPABASE_HEADERS })
                 ]);
-
-                if (resSettings.ok) {
-                    const sRows = await resSettings.json();
-                    if (sRows.length && sRows[0].data) {
-                        state.settings = { ...DEFAULT_SETTINGS, ...sRows[0].data };
-                    }
+                if (rSet.ok) {
+                    const sRows = await rSet.json();
+                    if (sRows.length && sRows[0].data) state.settings = { ...DEFAULT_SETTINGS, ...sRows[0].data };
                 }
-                if (resStudents.ok) {
-                    const stRows = await resStudents.json();
-                    if (stRows.length) {
-                        state.students = stRows.map(r => ensureStudentStructure({ id: r.id, ...r.data }));
-                    } else {
-                        await syncToSupabase();
-                    }
+                if (rSt.ok) {
+                    const stRows = await rSt.json();
+                    state.students = stRows.map(r => ensureStudentStructure({ id: r.id, ...r.data }));
                 }
                 state.cloudStatus = 'synced';
                 saveLocalBackup();
-            } catch (e) {
-                state.cloudStatus = 'offline';
-            }
+            } catch (e) { state.cloudStatus = 'offline'; }
+            if (!state.selectedPlanStudentId && state.students.length) state.selectedPlanStudentId = state.students[0].id;
             applyThemeSettings();
         }
 
-        function saveData() {
-            syncToSupabase();
-        }
-
-        function hexToRgb(hex) {
-            const clean = (hex || '#10b981').replace('#', '');
-            const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-            return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-        }
+        function saveData() { syncToSupabase(); }
 
         function applyThemeSettings() {
             const b = document.body;
-            const theme = state.settings.theme || 'emerald';
-            b.setAttribute('data-theme', theme);
+            b.setAttribute('data-theme', state.settings.theme || 'emerald');
             b.classList.toggle('light-mode', state.settings.mode === 'light');
-            b.classList.toggle('layout-compact', state.settings.layout === 'compact');
-
-            const fontMap = {
-                cairo: "'Cairo', sans-serif",
-                tajawal: "'Tajawal', sans-serif",
-                readex: "'Readex Pro', sans-serif",
-                naskh: "'Noto Naskh Arabic', serif",
-                amiri: "'Amiri', serif"
-            };
+            const fontMap = { cairo: "'Cairo', sans-serif", tajawal: "'Tajawal', sans-serif", readex: "'Readex Pro', sans-serif", naskh: "'Noto Naskh Arabic', serif", amiri: "'Amiri', serif" };
             b.style.setProperty('--title-font', fontMap[state.settings.titleFont] || fontMap.cairo);
-
-            if (theme === 'custom') {
-                const hex = state.settings.customColor || '#10b981';
-                const { r, g, b: bl } = hexToRgb(hex);
-                b.style.setProperty('--accent', hex);
-                b.style.setProperty('--accent-hover', `rgb(${Math.max(0, r - 25)}, ${Math.max(0, g - 25)}, ${Math.max(0, bl - 25)})`);
-                b.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${bl}, 0.14)`);
-                b.style.setProperty('--accent-border', `rgba(${r}, ${g}, ${bl}, 0.38)`);
-            } else {
-                ['--accent', '--accent-hover', '--accent-soft', '--accent-border'].forEach(p => b.style.removeProperty(p));
-            }
             document.title = state.settings.halaqaName;
         }
 
         function getClosingStatus() {
-            if (state.settings.manualLock === 'open') return { closed: false, status: 'open', label: 'مفتوح يدوياً', text: 'مفتوح يدوياً' };
-            if (state.settings.manualLock === 'closed') return { closed: true, status: 'after', label: 'مغلق يدوياً', text: 'مغلق يدوياً' };
-
+            if (state.settings.manualLock === 'open') return { closed: false, text: 'مفتوح يدوياً' };
+            if (state.settings.manualLock === 'closed') return { closed: true, text: 'مغلق يدوياً' };
             const [oh, om] = (state.settings.openTime || '05:00').split(':').map(Number);
             const [ch, cm] = (state.settings.closingTime || '00:00').split(':').map(Number);
-            const now = new Date();
-            const open = new Date(); open.setHours(oh, om, 0, 0);
-            const close = new Date(); close.setHours(ch, cm, 0, 0);
+            const now = new Date(), open = new Date(), close = new Date();
+            open.setHours(oh, om, 0, 0); close.setHours(ch, cm, 0, 0);
             if (close <= open) close.setDate(close.getDate() + 1);
-
             if (now < open) {
                 const sec = Math.floor((open - now) / 1000);
-                return { closed: true, status: 'before', text: `يبدأ بعد ${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}` };
+                return { closed: true, text: `يبدأ بعد ${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}` };
             }
-            if (now >= close) return { closed: true, status: 'after', text: 'مغلق الآن' };
+            if (now >= close) return { closed: true, text: 'مغلق الآن' };
             const sec = Math.floor((close - now) / 1000);
-            return { closed: false, status: 'open', text: `متبقي ${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}` };
+            return { closed: false, text: `متبقي ${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}` };
         }
 
         function formatStreakDays(days) {
@@ -381,28 +317,13 @@
             const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-slate-950', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white border border-slate-600' };
             const el = document.createElement('div');
             el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-bold shadow-xl fade-in ${colors[type] || colors.info}`;
-            el.textContent = msg;
-            box.appendChild(el);
+            el.textContent = msg; box.appendChild(el);
             setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3000);
         }
 
-        function openModal(html) {
-            document.getElementById('modal-body').innerHTML = html;
-            const ov = document.getElementById('modal-overlay');
-            ov.classList.remove('hidden'); ov.classList.add('flex');
-        }
-        function closeModal() {
-            const ov = document.getElementById('modal-overlay');
-            ov.classList.add('hidden'); ov.classList.remove('flex');
-        }
-        document.getElementById('modal-overlay').addEventListener('click', (e) => { if (e.target.id === 'modal-overlay') closeModal(); });
-
-        function copyTextFallback(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text; document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); toast('تم النسخ بنجاح!', 'success'); } catch (e) { toast('تعذر النسخ', 'error'); }
-            ta.remove();
-        }
+        function openModal(html) { document.getElementById('modal-body').innerHTML = html; const ov = document.getElementById('modal-overlay'); ov.classList.remove('hidden'); ov.classList.add('flex'); }
+        function closeModal() { const ov = document.getElementById('modal-overlay'); ov.classList.add('hidden'); ov.classList.remove('flex'); }
+        document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target.id === 'modal-overlay') closeModal(); });
 
         function surahOptions(selectedName, includeEmpty = false) {
             const emptyOpt = includeEmpty ? `<option value="" ${!selectedName ? 'selected' : ''}>-- بدون خطة --</option>` : '';
@@ -411,8 +332,7 @@
 
         function getSurahRangeList(fromName, toName) {
             if (!fromName || !toName) return [];
-            const f = QURAN_SURAHS.find(s => s.name === fromName);
-            const t = QURAN_SURAHS.find(s => s.name === toName);
+            const f = QURAN_SURAHS.find(s => s.name === fromName), t = QURAN_SURAHS.find(s => s.name === toName);
             if (!f || !t) return [];
             return f.id <= t.id ? QURAN_SURAHS.filter(s => s.id >= f.id && s.id <= t.id) : QURAN_SURAHS.filter(s => s.id >= t.id && s.id <= f.id).reverse();
         }
@@ -425,10 +345,11 @@
                     <div class="w-full max-w-md space-y-5 fade-in">
                         <div class="text-center space-y-2">
                             <div class="w-16 h-16 mx-auto rounded-2xl bg-accent-soft flex items-center justify-center text-3xl">📖</div>
-                            <h1 class="font-title text-3xl sm:text-4xl font-bold leading-snug text-accent">${state.settings.halaqaName}</h1>
+                            <h1 class="font-title text-3xl font-bold text-accent">${state.settings.halaqaName}</h1>
                             <p class="text-sm text-muted">${closing.closed ? `🔒 ${closing.text}` : `🟢 ${closing.text}`}</p>
                         </div>
-                        <div class="app-card rounded-2xl p-6 density-pad">
+                        <div class="app-card rounded-2xl p-6">
+                            ${!state.students.length ? `<div class="text-center text-sm text-muted py-4">لا يوجد طلاب مضافون بعد — ادخل من أيقونة القفل لإضافة الطلاب وضبط الرموز.</div>` : `
                             <form onsubmit="handleStudentLogin(event)" class="space-y-4">
                                 <div>
                                     <label class="block text-sm font-bold mb-1.5">اختر اسمك</label>
@@ -438,201 +359,115 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold mb-1.5">الرمز السري الخاص بك (PIN)</label>
-                                    <input id="login-student-pin" type="password" inputmode="numeric" required placeholder="أدخل رمزك السري" class="app-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold">
+                                    <label class="block text-sm font-bold mb-1.5">الرمز السري (PIN)</label>
+                                    <input id="login-student-pin" type="password" inputmode="numeric" required class="app-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold">
                                 </div>
-                                <button type="submit" class="btn-accent w-full py-3.5 rounded-xl font-bold text-sm transition">دخول الطالب</button>
-                            </form>
+                                <button type="submit" class="btn-accent w-full py-3.5 rounded-xl font-bold text-sm">دخول الطالب</button>
+                            </form>`}
                         </div>
                     </div>
                 </div>
-                <footer class="py-3 flex items-center justify-between text-[11px] text-muted max-w-5xl w-full mx-auto opacity-70">
-                    <span>${state.cloudStatus === 'synced' ? '☁️ متصل بقاعدة البيانات' : '📱 حفظ محلي بانتظار المزامنة'}</span>
-                    <button onclick="openAdminLoginModal()" aria-label="دخول الإدارة" class="w-7 h-7 rounded-lg flex items-center justify-center opacity-35 hover:opacity-100 transition text-xs">🔒</button>
+                <footer class="py-3 flex items-center justify-between text-[11px] text-muted max-w-5xl w-full mx-auto opacity-75">
+                    <span>${state.cloudStatus === 'synced' ? '☁️ متصل بقاعدة البيانات' : '📱 حفظ محلي'}</span>
+                    <button onclick="openAdminLoginModal()" aria-label="دخول الإدارة" class="w-8 h-8 rounded-lg flex items-center justify-center opacity-50 hover:opacity-100">🔒</button>
                 </footer>
             </div>`;
         }
 
         function openAdminLoginModal() {
-            openModal(`
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-extrabold text-base">🔒 دخول المشرف</h3>
-                        <button onclick="closeModal()" class="text-muted hover:text-rose-400 text-sm font-bold">إغلاق</button>
-                    </div>
-                    <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-                        <input id="login-admin-pin" type="password" inputmode="numeric" required placeholder="****" autofocus class="app-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold">
-                        <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">دخول لوحة المشرف</button>
-                    </form>
-                </div>`);
+            openModal(`<div class="space-y-4"><div class="flex justify-between"><h3 class="font-extrabold">🔒 دخول المشرف</h3><button onclick="closeModal()" class="text-xs text-muted">إغلاق</button></div><form onsubmit="handleAdminLogin(event)" class="space-y-4"><input id="login-admin-pin" type="password" inputmode="numeric" required autofocus class="app-input w-full rounded-xl px-4 py-3 text-center text-lg font-bold"><button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">دخول لوحة المشرف</button></form></div>`);
         }
 
         async function handleStudentLogin(e) {
             e.preventDefault();
             const id = document.getElementById('login-student-id').value;
             const pin = document.getElementById('login-student-pin').value.trim();
-            await loadData(); // تحديث فوري من Supabase لمنع التحايل
+            await loadData();
             const st = state.students.find(x => x.id === id);
             if (!st || st.pin !== pin) return toast('الرمز السري غير صحيح', 'error');
             state.session = { role: 'student', id: st.id };
-            state.studentTab = 'today'; state.justSubmitted = false; state.activeGame = null;
-            toast(`أهلاً بك يا ${st.name}`, 'success');
+            state.studentTab = 'today'; state.activeGame = null;
             render();
         }
 
         function handleAdminLogin(e) {
             e.preventDefault();
             if (document.getElementById('login-admin-pin').value.trim() !== state.settings.adminPin) return toast('رمز المشرف غير صحيح', 'error');
-            closeModal();
-            state.session = { role: 'admin' }; state.adminTab = 'daily';
-            toast('تم الدخول إلى لوحة المشرف', 'success');
-            render();
+            closeModal(); state.session = { role: 'admin' }; state.adminTab = 'daily'; render();
         }
 
-        function logout() {
-            if (state.activeGame) finishAndExitGame(true);
-            stopGameTimer();
-            state.session = null;
-            state.activeGame = null;
-            render();
-        }
+        function logout() { if (state.activeGame) finishAndExitGame(true); stopGameTimer(); state.session = null; state.activeGame = null; render(); }
 
         function renderStudentView() {
             const st = state.students.find(x => x.id === state.session.id);
             if (!st) return logout();
-            ensureStudentStructure(st);
             const closing = getClosingStatus();
             const todayLog = getDayLog(st, getDateStr(0));
-            const gamesUnlocked = Boolean(todayLog.review?.done && todayLog.approved);
+            const gamesUnlocked = Boolean(todayLog.review?.done);
 
             return `
             <header class="sticky top-0 z-30 border-b border-app" style="background: var(--bg-card);">
                 <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-accent-soft flex items-center justify-center font-extrabold text-accent text-lg">${st.name.charAt(0)}</div>
-                        <div>
-                            <div class="font-bold text-sm sm:text-base leading-tight">${st.name}</div>
-                            <div class="text-xs text-muted font-title">${state.settings.halaqaName}</div>
-                        </div>
-                    </div>
+                    <div><div class="font-bold text-sm sm:text-base">${st.name}</div><div class="text-xs text-muted font-title">${state.settings.halaqaName}</div></div>
                     <div class="flex items-center gap-2">
-                        <div class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${closing.closed ? 'bg-rose-500/15 text-rose-400' : 'bg-accent-soft text-accent'}">
-                            <span id="live-countdown">${closing.text}</span>
-                        </div>
-                        <button onclick="logout()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app text-muted hover:text-rose-400">خروج</button>
+                        <div class="px-3 py-1.5 rounded-xl text-xs font-bold bg-accent-soft text-accent"><span id="live-countdown">${closing.text}</span></div>
+                        <button onclick="logout()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app text-muted">خروج</button>
                     </div>
                 </div>
                 <div class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
-                    <button onclick="switchStudentTab('today')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab === 'today' ? 'btn-accent' : 'app-input text-muted'}">تسجيل اليوم</button>
-                    <button onclick="switchStudentTab('rank')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab === 'rank' ? 'btn-accent' : 'app-input text-muted'}">الترتيب 🔥</button>
-                    <button onclick="switchStudentTab('games')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab === 'games' ? 'btn-accent' : 'app-input text-muted'}">الألعاب 🎮 ${gamesUnlocked ? '' : '🔒'}</button>
+                    <button onclick="switchStudentTab('today')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab==='today'?'btn-accent':'app-input text-muted'}">تسجيل اليوم</button>
+                    <button onclick="switchStudentTab('rank')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab==='rank'?'btn-accent':'app-input text-muted'}">الستريك 🔥</button>
+                    <button onclick="switchStudentTab('game_rank')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab==='game_rank'?'btn-accent':'app-input text-muted'}">ترتيب الألعاب 🏆</button>
+                    <button onclick="switchStudentTab('games')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.studentTab==='games'?'btn-accent':'app-input text-muted'}">الألعاب 🎮 ${gamesUnlocked ? '' : '🔒'}</button>
                 </div>
             </header>
             <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5 fade-in">
                 ${state.studentTab === 'today' ? renderStudentToday(st, closing) : ''}
-                ${state.studentTab === 'rank' ? renderStudentRank(st) : ''}
+                ${state.studentTab === 'rank' ? renderStudentRank(st, 'streak') : ''}
+                ${state.studentTab === 'game_rank' ? renderStudentRank(st, 'games') : ''}
                 ${state.studentTab === 'games' ? renderStudentGames(st) : ''}
             </main>`;
         }
 
-        function switchStudentTab(tab) {
-            if (state.activeGame) {
-                finishAndExitGame(true);
-            }
-            state.studentTab = tab;
-            render();
-        }
+        function switchStudentTab(tab) { if (state.activeGame) finishAndExitGame(true); state.studentTab = tab; render(); }
 
         function renderStudentToday(st, closing) {
             const todayLog = getDayLog(st, getDateStr(0));
             const revDone = Boolean(todayLog.review?.done);
             const rabtDone = Boolean(todayLog.rabt?.done);
-            const isApproved = Boolean(todayLog.approved);
-
             const revList = getSurahRangeList(st.plan?.revFrom, st.plan?.revTo);
             const linkList = getSurahRangeList(st.plan?.linkFrom, st.plan?.linkTo);
-
             const revIdx = revList.length ? (st.planProgress.revIndex % revList.length) : 0;
             const linkIdx = linkList.length ? (st.planProgress.linkIndex % linkList.length) : 0;
 
-            const revCurrent = revList[revIdx]?.name || '';
-            const linkCurrent = linkList[linkIdx]?.name || '';
-
-            const revRemaining = revList.slice(revIdx);
-            const linkRemaining = linkList.slice(linkIdx);
-
-            // شرط 1: مراجعة واحدة وربط واحد يومياً (تقفل بعد الإرسال)
-            const revDisabled = closing.closed || !revList.length || revDone;
-            const rabtDisabled = closing.closed || !linkList.length || rabtDone;
-
             return `
             <div class="space-y-4">
-                ${closing.closed ? `<div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-500/40 text-rose-400 font-bold text-center text-sm">🔒 ${closing.text}</div>` : ''}
-
-                ${revDone && !isApproved ? `
-                    <div class="rounded-2xl p-4 bg-amber-500/15 border border-amber-500/40 text-amber-400 font-bold text-center text-sm">
-                        ⏳ تم إرسال مراجعتك لليوم بنجاح — بانتظار اعتماد المشرف لفتح الألعاب
-                    </div>
-                ` : ''}
-
-                ${isApproved ? `
-                    <div class="rounded-2xl p-4 bg-accent-soft flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <div class="font-bold text-sm">✅ اعتمد المشرف مراجعتك لليوم — الألعاب مفتوحة الآن!</div>
-                        <button onclick="switchStudentTab('games')" class="btn-accent px-5 py-2.5 rounded-xl font-bold text-sm">الذهاب للألعاب 🎮</button>
-                    </div>
-                ` : ''}
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 density-gap">
-                    <div class="app-card rounded-2xl p-5 sm:p-6 density-pad flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div><h2 class="text-lg font-extrabold">تسجيل المراجعة</h2><p class="text-xs text-muted">مرة واحدة يومياً • تسلسل إجباري</p></div>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${revDone ? (isApproved ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400') : 'bg-slate-500/20 text-muted'}">${revDone ? (isApproved ? 'معتمد ✓' : 'بانتظار الاعتماد') : 'لم يُرسل'}</span>
-                        </div>
-                        ${!revList.length ? `<div class="rounded-xl p-3 bg-amber-500/15 text-amber-400 text-xs font-bold text-center">لم يضف المشرف خطة مراجعة لك بعد</div>` : revDone ? `
-                            <div class="rounded-xl p-4 app-input space-y-1 text-sm">
-                                <div class="font-bold text-accent">✓ تم إرسال مراجعة اليوم</div>
-                                <div class="text-xs text-muted">من: ${todayLog.review.from} — إلى: ${todayLog.review.to} | الأخطاء: ${todayLog.review.errors}</div>
+                ${closing.closed ? `<div class="rounded-2xl p-4 bg-rose-500/15 text-rose-400 font-bold text-center text-sm">🔒 ${closing.text}</div>` : ''}
+                ${revDone ? `<div class="rounded-2xl p-4 bg-accent-soft flex flex-col sm:flex-row items-center justify-between gap-3"><div class="font-bold text-sm">✅ تم إرسال مراجعة اليوم — الألعاب مفتوحة الآن!</div><button onclick="switchStudentTab('games')" class="btn-accent px-5 py-2.5 rounded-xl font-bold text-sm">الذهاب للألعاب 🎮</button></div>` : ''}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="app-card rounded-2xl p-6 space-y-4">
+                        <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">المراجعة اليومية</h2><span class="text-xs font-bold text-accent">${revDone ? 'مكتملة ✓' : 'مرة واحدة'}</span></div>
+                        ${!revList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة مراجعة بعد</div>` : revDone ? `<div class="app-input rounded-xl p-4 text-sm">${todayLog.review.from} → ${todayLog.review.to} (أخطاء: ${todayLog.review.errors})</div>` : `
+                        <form onsubmit="submitTask(event,'review')" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="text" value="${revList[revIdx].name}" disabled class="app-input rounded-xl px-3 py-2.5 text-sm font-bold text-accent">
+                                <select id="rev-to" ${closing.closed?'disabled':''} class="app-input rounded-xl px-3 py-2.5 text-sm">${revList.slice(revIdx).map(s=>`<option value="${s.name}">${s.name}</option>`).join('')}</select>
                             </div>
-                        ` : `
-                            <form onsubmit="submitTask(event, 'review')" class="space-y-4">
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div><label class="block text-xs font-bold mb-1">من سورة</label><input type="text" value="${revCurrent}" disabled class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-accent"></div>
-                                    <div>
-                                        <label class="block text-xs font-bold mb-1">إلى سورة</label>
-                                        <select id="rev-to" ${revDisabled ? 'disabled' : ''} class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold">
-                                            ${revRemaining.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div><label class="block text-xs font-bold mb-1">عدد الأخطاء</label><input id="rev-errors" type="number" min="0" max="99" value="0" ${revDisabled ? 'disabled' : ''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-center"></div>
-                                <button type="submit" ${revDisabled ? 'disabled' : ''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال المراجعة</button>
-                            </form>`}
+                            <input id="rev-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold">
+                            <button type="submit" ${closing.closed?'disabled':''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال المراجعة وفتح الألعاب</button>
+                        </form>`}
                     </div>
-
-                    <div class="app-card rounded-2xl p-5 sm:p-6 density-pad flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div><h2 class="text-lg font-extrabold">تسجيل الربط</h2><p class="text-xs text-muted">مرة واحدة يومياً • تسلسل إجباري</p></div>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${rabtDone ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-500/20 text-muted'}">${rabtDone ? 'تم الإرسال ✓' : 'لم يُرسل'}</span>
-                        </div>
-                        ${!linkList.length ? `<div class="rounded-xl p-3 bg-amber-500/15 text-amber-400 text-xs font-bold text-center">لم يضف المشرف خطة ربط لك بعد</div>` : rabtDone ? `
-                            <div class="rounded-xl p-4 app-input space-y-1 text-sm">
-                                <div class="font-bold text-accent">✓ تم إرسال ربط اليوم</div>
-                                <div class="text-xs text-muted">من: ${todayLog.rabt.from} — إلى: ${todayLog.rabt.to} | الأخطاء: ${todayLog.rabt.errors}</div>
+                    <div class="app-card rounded-2xl p-6 space-y-4">
+                        <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">الربط اليومي</h2><span class="text-xs font-bold text-accent">${rabtDone ? 'مكتمل ✓' : 'مرة واحدة'}</span></div>
+                        ${!linkList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة ربط بعد</div>` : rabtDone ? `<div class="app-input rounded-xl p-4 text-sm">${todayLog.rabt.from} → ${todayLog.rabt.to} (أخطاء: ${todayLog.rabt.errors})</div>` : `
+                        <form onsubmit="submitTask(event,'rabt')" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="text" value="${linkList[linkIdx].name}" disabled class="app-input rounded-xl px-3 py-2.5 text-sm font-bold text-accent">
+                                <select id="rabt-to" ${closing.closed?'disabled':''} class="app-input rounded-xl px-3 py-2.5 text-sm">${linkList.slice(linkIdx).map(s=>`<option value="${s.name}">${s.name}</option>`).join('')}</select>
                             </div>
-                        ` : `
-                            <form onsubmit="submitTask(event, 'rabt')" class="space-y-4">
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div><label class="block text-xs font-bold mb-1">من سورة</label><input type="text" value="${linkCurrent}" disabled class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-accent"></div>
-                                    <div>
-                                        <label class="block text-xs font-bold mb-1">إلى سورة</label>
-                                        <select id="rabt-to" ${rabtDisabled ? 'disabled' : ''} class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold">
-                                            ${linkRemaining.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div><label class="block text-xs font-bold mb-1">عدد الأخطاء</label><input id="rabt-errors" type="number" min="0" max="99" value="0" ${rabtDisabled ? 'disabled' : ''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-center"></div>
-                                <button type="submit" ${rabtDisabled ? 'disabled' : ''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال الربط</button>
-                            </form>`}
+                            <input id="rabt-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold">
+                            <button type="submit" ${closing.closed?'disabled':''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال الربط</button>
+                        </form>`}
                     </div>
                 </div>
             </div>`;
@@ -642,192 +477,131 @@
             e.preventDefault();
             if (getClosingStatus().closed) return toast('التسجيل مغلق حالياً', 'error');
             const st = state.students.find(x => x.id === state.session.id);
-            if (!st) return;
-
-            const todayStr = getDateStr(0);
-            const log = ensureDayLog(st, todayStr);
-
-            if (log[type]?.done) {
-                return toast(type === 'review' ? 'تم إرسال مراجعة اليوم مسبقاً' : 'تم إرسال ربط اليوم مسبقاً', 'warning');
-            }
+            const log = ensureDayLog(st, getDateStr(0));
+            if (log[type]?.done) return toast('تم الإرسال مسبقاً لهذا اليوم', 'warning');
 
             const isRev = type === 'review';
             const list = getSurahRangeList(isRev ? st.plan.revFrom : st.plan.linkFrom, isRev ? st.plan.revTo : st.plan.linkTo);
-            if (!list.length) return toast('لا توجد خطة محددة', 'warning');
-
             const idxKey = isRev ? 'revIndex' : 'linkIndex';
             const curIdx = st.planProgress[idxKey] % list.length;
             const from = list[curIdx].name;
-            const to = document.getElementById(`${isRev ? 'rev' : 'rabt'}-to`).value;
-            const errors = Math.max(0, Number(document.getElementById(`${isRev ? 'rev' : 'rabt'}-errors`).value) || 0);
+            const to = document.getElementById(`${isRev?'rev':'rabt'}-to`).value;
+            const errors = Math.max(0, Number(document.getElementById(`${isRev?'rev':'rabt'}-errors`).value) || 0);
+            const toIdx = list.findIndex(s => s.name === to);
+            st.planProgress[idxKey] = (toIdx + 1) >= list.length ? 0 : (toIdx + 1);
 
-            const toIdxInList = list.findIndex(s => s.name === to);
-            st.planProgress[idxKey] = (toIdxInList + 1) >= list.length ? 0 : (toIdxInList + 1);
-
-            const wasBothDone = Boolean(log.review?.done && log.rabt?.done);
+            const wasBoth = Boolean(log.review?.done && log.rabt?.done);
             log[type] = { from, to, errors, done: true };
-            const nowBothDone = Boolean(log.review?.done && log.rabt?.done);
-
-            if (!wasBothDone && nowBothDone) {
-                st.streak += 1;
-                st.totalCompletedDays += 1;
-            }
-
-            state.justSubmitted = true;
+            if (!wasBoth && log.review?.done && log.rabt?.done) { st.streak += 1; st.totalCompletedDays += 1; }
             saveData();
-            toast(isRev ? 'تم إرسال المراجعة وبانتظار اعتماد المشرف' : 'تم إرسال الربط وحفظه', 'success');
+            toast(isRev ? 'تم إرسال المراجعة وفُتحت الألعاب!' : 'تم إرسال الربط!', 'success');
             render();
         }
 
-        function renderStudentRank(current) {
-            const ranked = [...state.students].sort((a, b) => (b.streak - a.streak) || (getTotalGameScore(b) - getTotalGameScore(a)));
+        function renderStudentRank(current, mode) {
+            const ranked = [...state.students].sort((a, b) => mode === 'games'
+                ? (getTotalGameScore(b) - getTotalGameScore(a)) || (b.streak - a.streak)
+                : (b.streak - a.streak) || (getTotalGameScore(b) - getTotalGameScore(a)));
             return `
-            <div class="app-card rounded-2xl p-5 sm:p-6 space-y-4">
-                <h2 class="text-lg font-extrabold">ترتيب الأوائل — الستريك ونقاط الألعاب 🔥</h2>
+            <div class="app-card rounded-2xl p-6 space-y-4">
+                <h2 class="text-lg font-extrabold">${mode === 'games' ? 'ترتيب الألعاب 🏆' : 'ترتيب الستريك 🔥'}</h2>
                 <div class="space-y-2.5">
                     ${ranked.map((s, idx) => {
-                        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
                         const isMe = s.id === current.id;
-                        return `<div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${isMe ? 'bg-accent-soft border-[var(--accent)]' : 'border-app'}">
-                            <div class="flex items-center gap-3"><span class="text-lg font-extrabold">${medal}</span><span class="font-bold text-sm">${s.name} ${isMe ? '<span class="text-xs text-accent">(أنت)</span>' : ''}</span></div>
-                            <div class="flex items-center gap-3 text-xs sm:text-sm font-extrabold">
-                                <span class="text-muted">🎮 ${getTotalGameScore(s)}</span>
-                                <span class="text-accent">${formatStreakDays(s.streak)}</span>
-                            </div>
+                        return `<div class="flex items-center justify-between p-3.5 rounded-xl border ${isMe?'bg-accent-soft border-[var(--accent)]':'border-app'}">
+                            <div class="font-bold text-sm">${medal} ${s.name} ${isMe?'<span class="text-xs text-accent">(أنت)</span>':''}</div>
+                            <div class="font-extrabold text-accent text-sm">${mode === 'games' ? `${getTotalGameScore(s)} نقطة 🏆` : formatStreakDays(s.streak)}</div>
                         </div>`;
                     }).join('')}
                 </div>
             </div>`;
         }
 
-        let gameState = { score: 0, question: null, feedback: '', orderItems: [], orderSelected: [], memCards: [], memFlipped: [], memMoves: 0, memLock: false, memCompleted: false };
+        const GAMES_META = [
+            { id: 'order', icon: '🔢', title: 'ترتيب السور', desc: 'رتب 4 سور حسب المصحف' },
+            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', desc: 'تحديد نوع السورة' },
+            { id: 'guess', icon: '🎯', title: 'خمن الرقم', desc: 'تخمين رقم السورة' },
+            { id: 'next', icon: '➡️', title: 'السورة التالية', desc: 'اختر السورة التالية' },
+            { id: 'memory', icon: '🧠', title: 'ذاكرة السور', desc: 'مطابقة الاسم بالرقم' },
+            { id: 'tf', icon: '⚡', title: 'صح أم خطأ', desc: 'معلومات قرآنية' },
+            { id: 'ayahs', icon: '🔢', title: 'عدد الآيات', desc: 'كم آية في السورة؟' },
+            { id: 'juz', icon: '📚', title: 'أجزاء المصحف', desc: 'في أي جزء تقع السورة؟' },
+            { id: 'count', icon: '✍️', title: 'عدّد لي (30 ث)', desc: 'كتابة من القرآن أو السيرة' }
+        ];
+
+        let gameState = { score: 0, question: null, feedback: '', orderItems: [], orderSelected: [], memCards: [], memFlipped: [], memMoves: 0, memLock: false, usedIds: new Set(), countPool: [], countIndex: 0, countCurrent: null, countTimer: 30 };
         function stopGameTimer() { if (gameTimerInterval) { clearInterval(gameTimerInterval); gameTimerInterval = null; } }
         function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-        const GAMES_META = [
-            { id: 'order', icon: '🔢', title: 'ترتيب السور', desc: 'رتب 4 سور حسب المصحف' },
-            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', desc: 'حدد نوع السورة بسرعة' },
-            { id: 'guess', icon: '🎯', title: 'خمن الرقم', desc: 'تخمين رقم ترتيب السورة' },
-            { id: 'next', icon: '➡️', title: 'ما السورة التالية؟', desc: 'اختر السورة التالية مباشرة' },
-            { id: 'memory', icon: '🧠', title: 'ذاكرة السور (4×3)', desc: 'طابق اسم السورة مع رقمها' },
-            { id: 'tf', icon: '⚡', title: 'تحدي الصح والخطأ', desc: 'معلومات قرآنية سريعة' }
-        ];
-
-        // شرط 2: ما تنفتح الألعاب إلا بعد إنهاء المراجعة واعتمادها
-        // شرط 3 و4 و5 و6 و7: محاولة مستقلة يومياً لكل لعبة + منع التحايل + خروج وحفظ + نقاط مرة واحدة
         function renderStudentGames(st) {
             const todayLog = getDayLog(st, getDateStr(0));
-            const isUnlocked = Boolean(todayLog.review?.done && todayLog.approved);
-
-            if (!isUnlocked) {
-                return `
-                <div class="app-card rounded-2xl p-8 text-center space-y-3">
-                    <div class="text-4xl">🔒</div>
-                    <h2 class="text-lg font-extrabold">الألعاب مغلقة حالياً</h2>
-                    <p class="text-sm text-muted">
-                        ${!todayLog.review?.done
-                            ? 'يجب عليك إرسال مراجعة اليوم أولاً، ثم انتظار اعتماد المشرف.'
-                            : 'تم إرسال مراجعتك اليوم — بانتظار اعتماد المشرف لفتح الألعاب.'}
-                    </p>
-                    <button onclick="switchStudentTab('today')" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-bold">العودة لتسجيل اليوم</button>
-                </div>`;
+            if (!todayLog.review?.done) {
+                return `<div class="app-card rounded-2xl p-8 text-center space-y-3"><div class="text-4xl">🔒</div><h2 class="text-lg font-extrabold">أرسل مراجعة اليوم أولاً لفتح الألعاب</h2><button onclick="switchStudentTab('today')" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-bold">الذهاب لتسجيل اليوم</button></div>`;
             }
 
             if (!state.activeGame) {
                 return `
-                <div class="space-y-4">
-                    <div class="rounded-xl p-3 bg-accent-soft text-xs sm:text-sm font-bold text-center">
-                        كل لعبة لها محاولة يومية واحدة مستقلة • النقاط تُحسب مرة واحدة ولا تُحسب لمجرد الدخول
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${GAMES_META.map(g => {
-                            const attempt = todayLog.gameAttempts?.[g.id];
-                            const used = Boolean(attempt?.played);
-                            return `
-                            <div class="app-card rounded-2xl p-5 text-center space-y-3 ${used ? 'opacity-70' : ''}">
-                                <div class="text-3xl">${g.icon}</div>
-                                <div class="font-extrabold">${g.title}</div>
-                                <div class="text-xs text-muted">${g.desc}</div>
-                                ${used
-                                    ? `<div class="rounded-xl py-2 px-3 bg-slate-500/20 text-xs font-bold text-muted">انتهت محاولة اليوم • النتيجة: ${attempt.score || 0} نقطة</div>`
-                                    : `<button onclick="startGame('${g.id}')" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold">بدء المحاولة</button>`}
-                            </div>`;
-                        }).join('')}
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${GAMES_META.map(g => {
+                        const att = todayLog.gameAttempts?.[g.id];
+                        const used = Boolean(att?.played);
+                        return `<div class="app-card rounded-2xl p-5 text-center space-y-3 ${used?'opacity-70':''}">
+                            <div class="text-3xl">${g.icon}</div>
+                            <div class="font-extrabold">${g.title}</div>
+                            <div class="text-xs text-muted">${g.desc}</div>
+                            ${used ? `<div class="rounded-xl py-2 bg-slate-500/20 text-xs font-bold">انتهت محاولة اليوم • ${att.score || 0} نقطة</div>` : `<button onclick="startGame('${g.id}')" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold">بدء المحاولة</button>`}
+                        </div>`;
+                    }).join('')}
                 </div>`;
             }
 
-            const exitBtn = `<button onclick="finishAndExitGame(false)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-bold">🚪 خروج كامل وحفظ النتيجة</button>`;
+            const exitBtn = `<button onclick="finishAndExitGame(false)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">🚪 خروج كامل وحفظ النتيجة</button>`;
 
-            if (state.activeGame === 'memory') {
+            if (state.activeGame === 'count') {
+                const c = gameState.countCurrent;
                 return `
                 <div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2">
-                        ${exitBtn}
-                        <span class="text-xs font-bold text-accent">المحاولات: ${gameState.memMoves} | النقاط الحالية: ${gameState.score}</span>
-                    </div>
-                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                        ${gameState.memCards.map((c, idx) => `<button onclick="flipMemoryCard(${idx})" class="h-20 rounded-xl font-bold text-xs app-input">${(c.flipped || c.matched) ? c.label : '❓'}</button>`).join('')}
-                    </div>
-                </div>`;
-            }
-
-            if (state.activeGame === 'order') {
-                return `
-                <div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2">
-                        ${exitBtn}
-                        <span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span>
-                    </div>
-                    <div class="text-center text-sm font-bold text-muted">اختر السور بالترتيب الصحيح من الأقل رقماً للأعلى (${gameState.orderSelected.length}/4)</div>
-                    <div class="grid grid-cols-2 gap-3">
-                        ${gameState.orderItems.map(item => {
-                            const picked = gameState.orderSelected.some(x => x.id === item.id);
-                            return `<button ${picked ? 'disabled' : ''} onclick="pickOrderSurah(${item.id})" class="app-input rounded-xl py-4 font-bold text-sm ${picked ? 'opacity-40' : ''}">سورة ${item.name}</button>`;
-                        }).join('')}
-                    </div>
+                    <div class="flex flex-wrap justify-between items-center gap-2">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span id="count-timer" class="text-amber-400">${gameState.countTimer} ث</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div>
+                    <div class="text-lg font-extrabold text-center">${c.prompt}</div>
+                    <div class="text-xs text-muted text-center">المصدر: ${c.source}</div>
+                    <form onsubmit="submitCountAnswer(event)" class="space-y-3">
+                        <textarea id="count-input" rows="4" required placeholder="اكتب الإجابات مفصولة بفاصلة أو سطر..." class="app-input w-full rounded-xl p-3 text-sm"></textarea>
+                        <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">تحقق واحتسب نقطة</button>
+                    </form>
                     ${gameState.feedback ? `<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>` : ''}
                 </div>`;
             }
 
+            if (state.activeGame === 'memory') {
+                return `<div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold">المحاولات: ${gameState.memMoves}</span></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-3">${gameState.memCards.map((c,i)=>`<button onclick="flipMemoryCard(${i})" class="h-20 rounded-xl font-bold text-xs app-input">${(c.flipped||c.matched)?c.label:'❓'}</button>`).join('')}</div></div>`;
+            }
+
+            if (state.activeGame === 'order') {
+                return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span></div><div class="text-center text-xs text-muted">اختر السور بالترتيب (${gameState.orderSelected.length}/4)</div><div class="grid grid-cols-2 gap-3">${gameState.orderItems.map(item=>{const p=gameState.orderSelected.some(x=>x.id===item.id);return `<button ${p?'disabled':''} onclick="pickOrderSurah(${item.id})" class="app-input rounded-xl py-4 font-bold text-sm ${p?'opacity-40':''}">سورة ${item.name}</button>`;}).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
+            }
+
             const q = gameState.question;
-            return `
-            <div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    ${exitBtn}
-                    <span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span>
-                </div>
-                <div class="text-center text-lg font-extrabold">${q.title}</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    ${q.options.map(opt => `<button onclick="answerGame('${String(opt).replace(/'/g, "\\'")}')" class="app-input rounded-xl py-3.5 font-bold text-sm">${opt}</button>`).join('')}
-                </div>
-                ${gameState.feedback ? `<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>` : ''}
-            </div>`;
+            return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<span class="text-xs font-bold text-accent">النقاط: ${gameState.score}</span></div><div class="text-center text-lg font-extrabold">${q.title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${q.options.map(opt=>`<button onclick="answerGame('${String(opt).replace(/'/g,"\\'")}')" class="app-input rounded-xl py-3.5 font-bold text-sm">${opt}</button>`).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${gameState.feedback}</div>`:''}</div>`;
         }
 
         function startGame(type) {
             const st = state.students.find(x => x.id === state.session?.id);
-            if (!st) return;
-            const todayLog = ensureDayLog(st, getDateStr(0));
+            const log = ensureDayLog(st, getDateStr(0));
+            if (!log.review?.done) return toast('أرسل مراجعة اليوم أولاً', 'error');
+            if (log.gameAttempts?.[type]?.played) return toast('انتهت محاولة اليوم لهذه اللعبة', 'warning');
 
-            if (!todayLog.review?.done || !todayLog.approved) {
-                return toast('يجب اعتماد مراجعة اليوم أولاً', 'error');
-            }
-            if (todayLog.gameAttempts?.[type]?.played) {
-                return toast('انتهت محاولتك اليومية لهذه اللعبة', 'warning');
-            }
-
-            // قفل المحاولة فوراً لمنع التحايل (تسجيل الخروج والدخول)، مع بقاء النتيجة 0 حتى يحقق نقاطاً فعلاً
-            todayLog.gameAttempts[type] = { played: true, score: 0, scored: false, startedAt: new Date().toISOString() };
+            log.gameAttempts[type] = { played: true, score: 0, scored: false, startedAt: new Date().toISOString() };
             saveData();
 
             stopGameTimer();
             state.activeGame = type;
             gameState.score = 0;
             gameState.feedback = '';
-            gameState.memCompleted = false;
+            gameState.usedIds = new Set();
 
-            if (type === 'memory') setupMemoryGame();
+            if (type === 'count') startCountChallenge();
+            else if (type === 'memory') setupMemoryGame();
             else nextGameQuestion();
             render();
         }
@@ -837,71 +611,92 @@
             if (!type) return;
             const st = state.students.find(x => x.id === state.session?.id);
             if (st) {
-                const todayLog = ensureDayLog(st, getDateStr(0));
-                const prev = todayLog.gameAttempts[type] || { played: true, score: 0, scored: false };
+                const log = ensureDayLog(st, getDateStr(0));
+                const prev = log.gameAttempts[type] || { played: true, score: 0, scored: false };
                 const earned = Number(gameState.score) || 0;
-
-                // شرط 6: تُحسب النقاط مرة واحدة لكل لعبة، ولا تُحسب لمجرد الدخول
                 if (!prev.scored && earned > 0) {
                     st.gameScores[type] = (Number(st.gameScores[type]) || 0) + earned;
-                    todayLog.gameAttempts[type] = { ...prev, played: true, score: earned, scored: true, finishedAt: new Date().toISOString() };
+                    log.gameAttempts[type] = { ...prev, played: true, score: earned, scored: true };
                 } else {
-                    todayLog.gameAttempts[type] = { ...prev, played: true, score: prev.scored ? prev.score : 0, finishedAt: new Date().toISOString() };
+                    log.gameAttempts[type] = { ...prev, played: true, score: prev.scored ? prev.score : 0 };
                 }
                 saveData();
             }
             stopGameTimer();
             state.activeGame = null;
-            if (!silent) {
-                toast(`تم حفظ نتيجة المحاولة (${gameState.score} نقطة) وإغلاق اللعبة`, 'info');
-                render();
+            if (!silent) { toast(`تم حفظ النتيجة (${gameState.score} نقطة) وإغلاق اللعبة`, 'info'); render(); }
+        }
+
+        function normalizeArabic(txt) {
+            return txt.replace(/^(سورة|الصحابي|غزوة)\s+/u,'').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim().toLowerCase();
+        }
+
+        function startCountChallenge() {
+            gameState.countPool = [...COUNT_CHALLENGES].sort(() => Math.random() - 0.5);
+            gameState.countIndex = 0;
+            loadNextCountQuestion();
+        }
+
+        function loadNextCountQuestion() {
+            stopGameTimer();
+            const item = gameState.countPool[gameState.countIndex % gameState.countPool.length];
+            gameState.countCurrent = item;
+            gameState.countTimer = 30;
+            gameTimerInterval = setInterval(() => {
+                gameState.countTimer -= 1;
+                const el = document.getElementById('count-timer');
+                if (el) el.textContent = `${gameState.countTimer} ث`;
+                if (gameState.countTimer <= 0) {
+                    stopGameTimer();
+                    gameState.feedback = `⏱️ انتهى الوقت! المصدر: ${item.source}`;
+                    gameState.countIndex += 1;
+                    loadNextCountQuestion();
+                    render();
+                }
+            }, 1000);
+        }
+
+        function submitCountAnswer(e) {
+            e.preventDefault();
+            const item = gameState.countCurrent;
+            const raw = document.getElementById('count-input')?.value || '';
+            const parts = raw.split(/[\n،,؛\-]+/).map(normalizeArabic).filter(Boolean);
+            const accepted = new Set(item.accepted.map(normalizeArabic));
+            const uniqueCorrect = new Set(parts.filter(p => accepted.has(p)));
+            if (uniqueCorrect.size >= item.targetCount) {
+                gameState.score += 1;
+                gameState.feedback = `✅ أحسنت! +1 نقطة (المصدر: ${item.source})`;
+                gameState.countIndex += 1;
+                loadNextCountQuestion();
+            } else {
+                gameState.feedback = `تحتاج ${item.targetCount} صحيحة (المتحقق: ${uniqueCorrect.size})`;
             }
+            render();
         }
 
         function setupMemoryGame() {
-            const picked = new Set();
-            while (picked.size < 6) picked.add(QURAN_SURAHS[randInt(0, 113)]);
+            const picked = [];
+            while (picked.length < 6) { const s = QURAN_SURAHS[randInt(0,113)]; if (!picked.some(x=>x.id===s.id)) picked.push(s); }
             const cards = [];
-            picked.forEach(s => {
-                cards.push({ pairId: s.id, label: `سورة ${s.name}`, flipped: false, matched: false });
-                cards.push({ pairId: s.id, label: `رقمها: ${s.id}`, flipped: false, matched: false });
-            });
+            picked.forEach(s => { cards.push({ pairId: s.id, label: `سورة ${s.name}`, flipped: false, matched: false }); cards.push({ pairId: s.id, label: `رقمها: ${s.id}`, flipped: false, matched: false }); });
             gameState.memCards = cards.sort(() => Math.random() - 0.5);
-            gameState.memFlipped = [];
-            gameState.memMoves = 0;
-            gameState.memLock = false;
+            gameState.memFlipped = []; gameState.memMoves = 0; gameState.memLock = false;
         }
 
         function flipMemoryCard(idx) {
-            if (gameState.memLock || gameState.memCompleted) return;
-            const c = gameState.memCards[idx];
-            if (!c || c.flipped || c.matched) return;
-            c.flipped = true;
-            gameState.memFlipped.push(idx);
-            render();
+            if (gameState.memLock) return;
+            const c = gameState.memCards[idx]; if (!c || c.flipped || c.matched) return;
+            c.flipped = true; gameState.memFlipped.push(idx); render();
             if (gameState.memFlipped.length === 2) {
                 gameState.memMoves += 1;
-                const [i1, i2] = gameState.memFlipped;
-                const c1 = gameState.memCards[i1];
-                const c2 = gameState.memCards[i2];
+                const [i1, i2] = gameState.memFlipped; const c1 = gameState.memCards[i1], c2 = gameState.memCards[i2];
                 if (c1.pairId === c2.pairId) {
-                    c1.matched = c2.matched = true;
-                    gameState.memFlipped = [];
-                    if (gameState.memCards.every(x => x.matched)) {
-                        gameState.memCompleted = true;
-                        gameState.score = Math.max(5, 30 - gameState.memMoves);
-                        finishAndExitGame(false);
-                        return;
-                    }
+                    c1.matched = c2.matched = true; gameState.memFlipped = [];
+                    if (gameState.memCards.every(x => x.matched)) { gameState.score = Math.max(5, 30 - gameState.memMoves); finishAndExitGame(false); return; }
                     render();
                 } else {
                     gameState.memLock = true;
-                    setTimeout(() => {
-                        c1.flipped = c2.flipped = false;
-                        gameState.memFlipped = [];
-                        gameState.memLock = false;
-                        render();
-                    }, 650);
+                    setTimeout(() => { c1.flipped = c2.flipped = false; gameState.memFlipped = []; gameState.memLock = false; render(); }, 650);
                 }
             }
         }
@@ -910,130 +705,91 @@
             if (gameState.orderSelected.some(x => x.id === id)) return;
             gameState.orderSelected.push(gameState.orderItems.find(x => x.id === id));
             if (gameState.orderSelected.length === 4) {
-                const sorted = [...gameState.orderItems].sort((a, b) => a.id - b.id).map(x => x.id);
-                const chosen = gameState.orderSelected.map(x => x.id);
-                if (sorted.every((v, i) => v === chosen[i])) {
-                    gameState.score += 1;
-                    gameState.feedback = '✅ ترتيب صحيح!';
-                } else {
-                    gameState.feedback = '❌ ترتيب غير صحيح — جرب السؤال التالي';
-                }
+                const sorted = [...gameState.orderItems].sort((a,b)=>a.id-b.id).map(x=>x.id);
+                const chosen = gameState.orderSelected.map(x=>x.id);
+                if (sorted.every((v,i)=>v===chosen[i])) { gameState.score += 1; gameState.feedback = '✅ ترتيب صحيح!'; }
+                else gameState.feedback = '❌ ترتيب غير صحيح';
                 nextGameQuestion();
             }
             render();
         }
 
+        function pickUniqueSurah() {
+            if (gameState.usedIds.size >= 114) gameState.usedIds.clear();
+            let s;
+            do { s = QURAN_SURAHS[randInt(0, 113)]; } while (gameState.usedIds.has(s.id));
+            gameState.usedIds.add(s.id);
+            return s;
+        }
+
         function nextGameQuestion() {
-            stopGameTimer();
             const type = state.activeGame;
             if (type === 'order') {
-                const m = new Map();
-                while (m.size < 4) { const s = QURAN_SURAHS[randInt(0, 113)]; m.set(s.id, s); }
-                gameState.orderItems = [...m.values()].sort(() => Math.random() - 0.5);
-                gameState.orderSelected = [];
+                const m = new Map(); while (m.size < 4) { const s = pickUniqueSurah(); m.set(s.id, s); }
+                gameState.orderItems = [...m.values()].sort(() => Math.random() - 0.5); gameState.orderSelected = [];
             } else if (type === 'type') {
-                const s = QURAN_SURAHS[randInt(0, 113)];
+                const s = pickUniqueSurah();
                 gameState.question = { title: `سورة "${s.name}" هي:`, answer: s.type, options: ['مكية', 'مدنية'] };
             } else if (type === 'next') {
-                const idx = randInt(0, 112); const s = QURAN_SURAHS[idx]; const answer = QURAN_SURAHS[idx + 1].name;
-                const opts = new Set([answer]); while (opts.size < 4) opts.add(QURAN_SURAHS[randInt(0, 113)].name);
+                const idx = randInt(0, 112); const s = QURAN_SURAHS[idx]; const answer = QURAN_SURAHS[idx+1].name;
+                const opts = new Set([answer]); while (opts.size < 4) opts.add(QURAN_SURAHS[randInt(0,113)].name);
                 gameState.question = { title: `ما السورة التي تأتي بعد "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             } else if (type === 'tf') {
-                const s = QURAN_SURAHS[randInt(0, 113)]; const isTrue = Math.random() > 0.5;
-                gameState.question = { title: `سورة "${s.name}" سورة ${isTrue ? s.type : (s.type === 'مكية' ? 'مدنية' : 'مكية')} — صح أم خطأ؟`, answer: isTrue ? 'صح' : 'خطأ', options: ['صح', 'خطأ'] };
+                const s = pickUniqueSurah(); const isTrue = Math.random() > 0.5;
+                gameState.question = { title: `سورة "${s.name}" سورة ${isTrue ? s.type : (s.type==='مكية'?'مدنية':'مكية')} — صح أم خطأ؟`, answer: isTrue ? 'صح' : 'خطأ', options: ['صح', 'خطأ'] };
+            } else if (type === 'ayahs') {
+                const s = pickUniqueSurah(); const answer = String(s.ayahs);
+                const opts = new Set([answer]); while (opts.size < 4) opts.add(String(QURAN_SURAHS[randInt(0,113)].ayahs));
+                gameState.question = { title: `كم عدد آيات سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
+            } else if (type === 'juz') {
+                const s = pickUniqueSurah(); const answer = `الجزء ${s.juz}`;
+                const opts = new Set([answer]); while (opts.size < 4) opts.add(`الجزء ${randInt(1,30)}`);
+                gameState.question = { title: `في أي جزء تقع سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             } else {
-                const s = QURAN_SURAHS[randInt(0, 113)]; const answer = String(s.id);
-                const opts = new Set([answer]); while (opts.size < 4) opts.add(String(randInt(1, 114)));
+                const s = pickUniqueSurah(); const answer = String(s.id);
+                const opts = new Set([answer]); while (opts.size < 4) opts.add(String(randInt(1,114)));
                 gameState.question = { title: `ما رقم ترتيب سورة "${s.name}"؟`, answer, options: [...opts].sort(() => Math.random() - 0.5) };
             }
         }
 
         function answerGame(chosen) {
-            if (chosen === String(gameState.question.answer)) {
-                gameState.score += 1;
-                gameState.feedback = '✅ أحسنت!';
-            } else {
-                gameState.feedback = `❌ الصحيح: ${gameState.question.answer}`;
-            }
-            nextGameQuestion();
-            render();
+            if (chosen === String(gameState.question.answer)) { gameState.score += 1; gameState.feedback = '✅ أحسنت!'; }
+            else gameState.feedback = `❌ الصحيح: ${gameState.question.answer}`;
+            nextGameQuestion(); render();
         }
 
         function renderAdminView() {
             return `
             <header class="sticky top-0 z-30 border-b border-app" style="background: var(--bg-card);">
-                <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <div><div class="font-extrabold text-base sm:text-lg font-title">${state.settings.halaqaName}</div><div class="text-xs text-muted">${state.cloudStatus === 'synced' ? '☁️ متزامن مع Supabase' : '📱 وضع محلي'}</div></div>
-                    <button onclick="logout()" class="px-4 py-2 rounded-xl text-xs font-bold border border-app text-muted hover:text-rose-400">خروج</button>
+                <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+                    <div><div class="font-extrabold font-title">${state.settings.halaqaName}</div><div class="text-xs text-muted">${state.cloudStatus==='synced'?'☁️ متزامن':'📱 محلي'}</div></div>
+                    <button onclick="logout()" class="px-4 py-2 rounded-xl text-xs font-bold border border-app text-muted">خروج</button>
                 </div>
                 <div class="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
-                    ${[{ id: 'daily', label: 'المتابعة والاعتماد' }, { id: 'plans', label: 'الخطط' }, { id: 'students', label: 'الطلاب والرموز' }, { id: 'settings', label: 'الإعدادات' }].map(t => `
-                        <button onclick="state.adminTab='${t.id}'; render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${state.adminTab === t.id ? 'btn-accent' : 'app-input text-muted'}">${t.label}</button>
-                    `).join('')}
+                    ${[['daily','المتابعة'],['plans','الخطط'],['students','الطلاب والرموز'],['settings','الإعدادات']].map(([id,l])=>`<button onclick="state.adminTab='${id}';render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold ${state.adminTab===id?'btn-accent':'app-input text-muted'}">${l}</button>`).join('')}
                 </div>
             </header>
             <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 fade-in">
-                ${state.adminTab === 'daily' ? renderAdminDaily() : ''}
-                ${state.adminTab === 'plans' ? renderAdminPlans() : ''}
-                ${state.adminTab === 'students' ? renderAdminStudents() : ''}
-                ${state.adminTab === 'settings' ? renderAdminSettings() : ''}
+                ${state.adminTab==='daily'?renderAdminDaily():''}
+                ${state.adminTab==='plans'?renderAdminPlans():''}
+                ${state.adminTab==='students'?renderAdminStudents():''}
+                ${state.adminTab==='settings'?renderAdminSettings():''}
             </main>`;
-        }
-
-        function toggleApproveReview(studentId, dateStr) {
-            const st = state.students.find(s => s.id === studentId);
-            if (!st) return;
-            const log = ensureDayLog(st, dateStr);
-            if (!log.review?.done) {
-                return toast('الطالب لم يرسل مراجعته لهذا اليوم بعد', 'warning');
-            }
-            log.approved = !log.approved;
-            saveData();
-            toast(log.approved ? `تم اعتماد مراجعة ${st.name} وفتح الألعاب له` : `تم إلغاء اعتماد مراجعة ${st.name}`, log.approved ? 'success' : 'warning');
-            render();
         }
 
         function renderAdminDaily() {
             const dStr = state.adminDate || getDateStr(0);
-            const isDoneBoth = (s) => { const l = getDayLog(s, dStr); return Boolean(l.review?.done && l.rabt?.done); };
-            const list = state.students.filter(s => state.adminFilter === 'done' ? isDoneBoth(s) : state.adminFilter === 'missed' ? !isDoneBoth(s) : true);
             return `
             <div class="space-y-4">
-                <div class="app-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex gap-2 items-center flex-wrap">
-                        <input type="date" value="${dStr}" onchange="state.adminDate=this.value||getDateStr(0); render();" class="app-input rounded-xl px-3 py-1.5 text-xs font-bold">
-                        <button onclick="state.adminFilter='all'; render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminFilter==='all'?'btn-accent':'app-input'}">الكل (${state.students.length})</button>
-                        <button onclick="state.adminFilter='done'; render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminFilter==='done'?'btn-accent':'app-input'}">أتم</button>
-                        <button onclick="state.adminFilter='missed'; render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminFilter==='missed'?'btn-accent':'app-input'}">المفرطون</button>
-                    </div>
-                    <button onclick="copyMissedWhatsapp()" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold">📋 نسخ المفرطين للواتساب</button>
+                <div class="app-card rounded-2xl p-4 flex flex-wrap gap-3 justify-between items-center">
+                    <input type="date" value="${dStr}" onchange="state.adminDate=this.value||getDateStr(0);render();" class="app-input rounded-xl px-3 py-1.5 text-xs font-bold">
+                    <button onclick="copyMissedWhatsapp()" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold">📋 نسخ المفرطين</button>
                 </div>
                 <div class="app-card rounded-2xl overflow-x-auto">
                     <table class="w-full text-right text-xs sm:text-sm">
-                        <thead style="background: var(--bg-card-alt);" class="text-muted">
-                            <tr>
-                                <th class="p-3.5">الطالب</th>
-                                <th class="p-3.5">المراجعة</th>
-                                <th class="p-3.5">الربط</th>
-                                <th class="p-3.5">اعتماد الألعاب</th>
-                                <th class="p-3.5">الستريك</th>
-                            </tr>
-                        </thead>
+                        <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الطالب</th><th class="p-3.5">المراجعة</th><th class="p-3.5">الربط</th><th class="p-3.5">نقاط الألعاب</th><th class="p-3.5">الستريك</th></tr></thead>
                         <tbody class="divide-y divide-[var(--border-color)]">
-                            ${list.map(s => {
-                                const l = getDayLog(s, dStr);
-                                return `<tr>
-                                    <td class="p-3.5 font-bold">${s.name}</td>
-                                    <td class="p-3.5">${l.review?.done ? `${l.review.from} → ${l.review.to} (${l.review.errors})` : '<span class="text-rose-400">لم يُسجل</span>'}</td>
-                                    <td class="p-3.5">${l.rabt?.done ? `${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})` : '<span class="text-rose-400">لم يُسجل</span>'}</td>
-                                    <td class="p-3.5">
-                                        ${l.review?.done
-                                            ? `<button onclick="toggleApproveReview('${s.id}', '${dStr}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${l.approved ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${l.approved ? '✅ معتمد (إلغاء)' : 'اعتماد وفتح الألعاب'}</button>`
-                                            : '<span class="text-xs text-muted">بانتظار الإرسال</span>'}
-                                    </td>
-                                    <td class="p-3.5 font-bold text-accent">${formatStreakDays(s.streak)}</td>
-                                </tr>`;
-                            }).join('')}
+                            ${state.students.map(s=>{const l=getDayLog(s,dStr);return `<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5">${l.review?.done?`${l.review.from} → ${l.review.to} (${l.review.errors})`:'لم يُسجل'}</td><td class="p-3.5">${l.rabt?.done?`${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})`:'لم يُسجل'}</td><td class="p-3.5 font-bold">${getTotalGameScore(s)}</td><td class="p-3.5 font-bold text-accent">${formatStreakDays(s.streak)}</td></tr>`;}).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -1043,59 +799,49 @@
         function copyMissedWhatsapp() {
             const dStr = state.adminDate || getDateStr(0);
             const missed = state.students.filter(s => { const l = getDayLog(s, dStr); return !(l.review?.done && l.rabt?.done); });
-            const text = `*المفرطون ليوم ${dStr} - ${state.settings.halaqaName}*\n` + (missed.length ? missed.map(s => `- ${s.name}`).join('\n') : 'الكل أتم بحمد الله.');
-            copyTextFallback(text);
+            const text = `*المفرطون ليوم ${dStr}*\n` + (missed.length ? missed.map(s=>`- ${s.name}`).join('\n') : 'الكل أتم.');
+            navigator.clipboard?.writeText(text); toast('تم النسخ', 'success');
         }
 
         function renderAdminPlans() {
-            const selected = state.students.find(s => s.id === state.selectedPlanStudentId) || state.students[0];
+            if (!state.students.length) return `<div class="app-card rounded-2xl p-6 text-sm text-muted">أضف طلاباً أولاً من تبويب «الطلاب والرموز».</div>`;
+            const sel = state.students.find(s=>s.id===state.selectedPlanStudentId) || state.students[0];
             return `
             <div class="app-card rounded-2xl p-6 max-w-2xl space-y-4">
-                <h2 class="text-lg font-extrabold">تحديد خطط الطلاب</h2>
-                <select onchange="state.selectedPlanStudentId=this.value; render();" class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold">
-                    ${state.students.map(s => `<option value="${s.id}" ${s.id === selected.id ? 'selected' : ''}>${s.name}</option>`).join('')}
-                </select>
-                <form onsubmit="saveStudentPlan(event, '${selected.id}')" class="space-y-4">
+                <select onchange="state.selectedPlanStudentId=this.value;render();" class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold">${state.students.map(s=>`<option value="${s.id}" ${s.id===sel.id?'selected':''}>${s.name}</option>`).join('')}</select>
+                <form onsubmit="saveStudentPlan(event,'${sel.id}')" class="space-y-4">
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold mb-1">مراجعة من</label><select id="plan-rev-from" class="app-input w-full rounded-xl px-3 py-2.5 text-sm">${surahOptions(selected.plan?.revFrom || '', true)}</select></div>
-                        <div><label class="block text-xs font-bold mb-1">مراجعة إلى</label><select id="plan-rev-to" class="app-input w-full rounded-xl px-3 py-2.5 text-sm">${surahOptions(selected.plan?.revTo || '', true)}</select></div>
-                        <div><label class="block text-xs font-bold mb-1">ربط من</label><select id="plan-link-from" class="app-input w-full rounded-xl px-3 py-2.5 text-sm">${surahOptions(selected.plan?.linkFrom || '', true)}</select></div>
-                        <div><label class="block text-xs font-bold mb-1">ربط إلى</label><select id="plan-link-to" class="app-input w-full rounded-xl px-3 py-2.5 text-sm">${surahOptions(selected.plan?.linkTo || '', true)}</select></div>
+                        <select id="p-rf" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.revFrom,true)}</select>
+                        <select id="p-rt" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.revTo,true)}</select>
+                        <select id="p-lf" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.linkFrom,true)}</select>
+                        <select id="p-lt" class="app-input rounded-xl px-3 py-2.5 text-sm">${surahOptions(sel.plan.linkTo,true)}</select>
                     </div>
-                    <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">حفظ الخطة ومزامنتها</button>
+                    <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">حفظ الخطة</button>
                 </form>
             </div>`;
         }
 
         function saveStudentPlan(e, id) {
             e.preventDefault();
-            const st = state.students.find(s => s.id === id);
-            if (!st) return;
-            st.plan = {
-                revFrom: document.getElementById('plan-rev-from').value,
-                revTo: document.getElementById('plan-rev-to').value,
-                linkFrom: document.getElementById('plan-link-from').value,
-                linkTo: document.getElementById('plan-link-to').value
-            };
+            const st = state.students.find(s=>s.id===id);
+            st.plan = { revFrom: document.getElementById('p-rf').value, revTo: document.getElementById('p-rt').value, linkFrom: document.getElementById('p-lf').value, linkTo: document.getElementById('p-lt').value };
             st.planProgress = { revIndex: 0, linkIndex: 0 };
-            saveData();
-            toast(`تم حفظ خطة ${st.name}`, 'success');
-            render();
+            saveData(); toast('تم حفظ الخطة', 'success');
         }
 
         function renderAdminStudents() {
             return `
             <div class="space-y-4">
-                <form onsubmit="addStudent(event)" class="app-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                    <input id="new-st-name" type="text" required placeholder="اسم الطالب الجديد" class="app-input rounded-xl px-3.5 py-2.5 text-sm">
-                    <input id="new-st-pin" type="text" inputmode="numeric" required placeholder="الرمز السري" class="app-input rounded-xl px-3.5 py-2.5 text-sm text-center font-bold">
+                <form onsubmit="addStudent(event)" class="app-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input id="ns-name" type="text" required placeholder="اسم الطالب" class="app-input rounded-xl px-3.5 py-2.5 text-sm">
+                    <input id="ns-pin" type="text" inputmode="numeric" required placeholder="رمز الطالب" class="app-input rounded-xl px-3.5 py-2.5 text-sm text-center font-bold">
                     <button type="submit" class="btn-accent py-2.5 rounded-xl font-bold text-sm">+ إضافة طالب</button>
                 </form>
                 <div class="app-card rounded-2xl overflow-x-auto">
                     <table class="w-full text-right text-xs sm:text-sm">
-                        <thead style="background: var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الاسم</th><th class="p-3.5">الرمز</th><th class="p-3.5">إجراء</th></tr></thead>
+                        <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الاسم</th><th class="p-3.5">الرمز</th><th class="p-3.5">حذف</th></tr></thead>
                         <tbody class="divide-y divide-[var(--border-color)]">
-                            ${state.students.map(s => `<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5 font-mono text-accent">${s.pin}</td><td class="p-3.5"><button onclick="deleteStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}
+                            ${state.students.map(s=>`<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5 font-mono text-accent">${s.pin}</td><td class="p-3.5"><button onclick="deleteStudent('${s.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -1104,59 +850,32 @@
 
         function addStudent(e) {
             e.preventDefault();
-            const name = document.getElementById('new-st-name').value.trim();
-            const pin = document.getElementById('new-st-pin').value.trim();
-            state.students.push(ensureStudentStructure({ id: 's-' + Date.now(), name, pin, streak: 0, totalCompletedDays: 0, missedDays: 0, plan: { revFrom: '', revTo: '', linkFrom: '', linkTo: '' }, planProgress: { revIndex: 0, linkIndex: 0 }, gameScores: { ...DEFAULT_GAME_SCORES }, dailyLogs: {} }));
+            const name = document.getElementById('ns-name').value.trim(), pin = document.getElementById('ns-pin').value.trim();
+            state.students.push(ensureStudentStructure({ id: 's-'+Date.now(), name, pin, streak: 0, totalCompletedDays: 0, missedDays: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: {...DEFAULT_GAME_SCORES}, dailyLogs: {} }));
+            if (!state.selectedPlanStudentId) state.selectedPlanStudentId = state.students[0].id;
             saveData(); toast(`تمت إضافة ${name}`, 'success'); render();
         }
 
         function deleteStudent(id) {
-            state.students = state.students.filter(x => x.id !== id);
-            deleteStudentFromSupabase(id);
-            saveLocalBackup(); toast('تم حذف الطالب', 'warning'); render();
+            state.students = state.students.filter(s=>s.id!==id);
+            deleteStudentFromSupabase(id); saveLocalBackup(); toast('تم الحذف', 'warning'); render();
         }
 
         function renderAdminSettings() {
             const st = state.settings;
             return `
-            <form onsubmit="saveAdminSettings(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="app-card rounded-2xl p-6 space-y-4">
-                    <h2 class="text-lg font-extrabold">الإعدادات العامة والفتح والإغلاق</h2>
-                    <input id="set-name" type="text" value="${st.halaqaName}" class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-semibold">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold mb-1">وقت الفتح</label><input id="set-open" type="time" value="${st.openTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm font-bold"></div>
-                        <div><label class="block text-xs font-bold mb-1">وقت الإغلاق</label><input id="set-close" type="time" value="${st.closingTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm font-bold"></div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">التحكم اليدوي / التلقائي</label>
-                        <select id="set-lock" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold">
-                            <option value="auto" ${st.manualLock==='auto'?'selected':''}>تلقائي حسب الوقت</option>
-                            <option value="open" ${st.manualLock==='open'?'selected':''}>مفتوح يدوياً</option>
-                            <option value="closed" ${st.manualLock==='closed'?'selected':''}>مغلق يدوياً</option>
-                        </select>
-                    </div>
-                    <div><label class="block text-xs font-bold mb-1">رمز المشرف</label><input id="set-pin" type="text" value="${st.adminPin}" class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold text-center"></div>
+            <form onsubmit="saveAdminSettings(event)" class="app-card rounded-2xl p-6 max-w-2xl space-y-4">
+                <h2 class="text-lg font-extrabold">الإعدادات والمظهر</h2>
+                <input id="set-name" type="text" value="${st.halaqaName}" class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">وقت الفتح</label><input id="set-open" type="time" value="${st.openTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-bold mb-1">وقت الإغلاق</label><input id="set-close" type="time" value="${st.closingTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm"></div>
                 </div>
-
-                <div class="app-card rounded-2xl p-6 space-y-4">
-                    <h2 class="text-lg font-extrabold">الخط والألوان والمظهر</h2>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">خط العنوان</label>
-                        <select id="set-font" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold">
-                            <option value="cairo" ${st.titleFont==='cairo'?'selected':''}>Cairo</option>
-                            <option value="tajawal" ${st.titleFont==='tajawal'?'selected':''}>Tajawal</option>
-                            <option value="readex" ${st.titleFont==='readex'?'selected':''}>Readex Pro</option>
-                            <option value="naskh" ${st.titleFont==='naskh'?'selected':''}>Noto Naskh Arabic</option>
-                            <option value="amiri" ${st.titleFont==='amiri'?'selected':''}>Amiri</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <label class="text-xs font-bold">لون مخصص:</label>
-                        <input id="set-custom-color" type="color" value="${st.customColor || '#10b981'}" class="w-12 h-10 rounded cursor-pointer">
-                        <button type="button" onclick="state.settings.theme='custom'; state.settings.customColor=document.getElementById('set-custom-color').value; applyThemeSettings();" class="px-3 py-2 rounded-xl app-input text-xs font-bold">تطبيق اللون</button>
-                    </div>
-                    <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">💾 حفظ التغييرات ومزامنتها</button>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">المظهر</label><select id="set-mode" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold"><option value="dark" ${st.mode==='dark'?'selected':''}>داكن</option><option value="light" ${st.mode==='light'?'selected':''}>فاتح</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">رمز المشرف</label><input id="set-pin" type="text" value="${st.adminPin}" class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold"></div>
                 </div>
+                <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">💾 حفظ ومزامنة</button>
             </form>`;
         }
 
@@ -1165,14 +884,9 @@
             state.settings.halaqaName = document.getElementById('set-name').value.trim() || DEFAULT_SETTINGS.halaqaName;
             state.settings.openTime = document.getElementById('set-open').value || '05:00';
             state.settings.closingTime = document.getElementById('set-close').value || '00:00';
-            state.settings.manualLock = document.getElementById('set-lock').value;
+            state.settings.mode = document.getElementById('set-mode').value;
             state.settings.adminPin = document.getElementById('set-pin').value.trim() || '1234';
-            state.settings.titleFont = document.getElementById('set-font').value;
-            state.settings.customColor = document.getElementById('set-custom-color').value;
-            applyThemeSettings();
-            saveData();
-            toast('تم حفظ التغييرات ورفعها لقاعدة البيانات!', 'success');
-            render();
+            applyThemeSettings(); saveData(); toast('تم الحفظ والمزامنة', 'success'); render();
         }
 
         function render() {
@@ -1184,17 +898,10 @@
 
         function startCountdownLoop() {
             if (countdownInterval) clearInterval(countdownInterval);
-            countdownInterval = setInterval(() => {
-                const el = document.getElementById('live-countdown');
-                if (el) el.textContent = getClosingStatus().text;
-            }, 1000);
+            countdownInterval = setInterval(() => { const el = document.getElementById('live-countdown'); if (el) el.textContent = getClosingStatus().text; }, 1000);
         }
 
-        (async () => {
-            await loadData();
-            render();
-            startCountdownLoop();
-        })();
+        (async () => { await loadData(); render(); startCountdownLoop(); })();
     </script>
 </body>
 </html>
