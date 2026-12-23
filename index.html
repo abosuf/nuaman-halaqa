@@ -59,14 +59,19 @@
     <script>
         const SUPABASE_URL = 'https://qrqcxgqqzpvnxwtbcwmd.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YFUjF93FeCGeV05OBSCaMw_wZscINeD';
-        const STORAGE_KEY = 'nuaman_halaqa_app_v8';
+        const SUPABASE_HEADERS = {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+        };
+        const STORAGE_KEY = 'nuaman_halaqa_app_v10';
 
-        // تعقيم النصوص لمنع XSS
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
         }
 
-        // [id, name, type, ayahs, juzStart, juzEnd] — الرعد مدنية حسب مصحف المدينة، والبقرة 1..3
+        // [id, name, type, ayahs, juzStart, juzEnd]
         const QURAN_SURAHS = [
             [1,"الفاتحة","مكية",7,1,1],[2,"البقرة","مدنية",286,1,3],[3,"آل عمران","مدنية",200,3,4],[4,"النساء","مدنية",176,4,6],
             [5,"المائدة","مدنية",120,6,7],[6,"الأنعام","مكية",165,7,8],[7,"الأعراف","مكية",206,8,9],[8,"الأنفال","مدنية",75,9,10],
@@ -100,19 +105,18 @@
         ].map(([id, name, type, ayahs, juzStart, juzEnd]) => ({ id, name, type, ayahs, juzStart, juzEnd }));
 
         const GAMES_META = [
-            { id: 'order', icon: '🔢', title: 'ترتيب السور', limitText: '5 جولات' },
-            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', limitText: '10 أسئلة' },
-            { id: 'guess', icon: '🎯', title: 'خمن الرقم', limitText: '10 أسئلة' },
-            { id: 'next', icon: '➡️', title: 'السورة التالية', limitText: '10 أسئلة' },
-            { id: 'memory', icon: '🧠', title: 'ذاكرة السور', limitText: '90 ثانية' },
-            { id: 'tf', icon: '⚡', title: 'صح أم خطأ', limitText: '10 أسئلة' },
-            { id: 'ayahs', icon: '🔢', title: 'عدد الآيات', limitText: '10 أسئلة' },
-            { id: 'juz', icon: '📚', title: 'أجزاء المصحف', limitText: '10 أسئلة' },
-            { id: 'count', icon: '✍️', title: 'عدّد لي', limitText: '30 ث / سؤال' }
+            { id: 'order', icon: '🔢', title: 'ترتيب السور', limitText: '5 جولات', desc: 'رتب 4 سور حسب المصحف' },
+            { id: 'type', icon: '⏱️', title: 'مكية أم مدنية؟', limitText: '10 أسئلة', desc: 'تحديد نوع السورة' },
+            { id: 'guess', icon: '🎯', title: 'خمن الرقم', limitText: '10 أسئلة', desc: 'تخمين رقم ترتيب السورة' },
+            { id: 'next', icon: '➡️', title: 'السورة التالية', limitText: '10 أسئلة', desc: 'اختر السورة التالية' },
+            { id: 'memory', icon: '🧠', title: 'ذاكرة السور', limitText: '90 ثانية', desc: 'مطابقة الاسم بالرقم' },
+            { id: 'tf', icon: '⚡', title: 'صح أم خطأ', limitText: '10 أسئلة', desc: 'معلومات قرآنية' },
+            { id: 'ayahs', icon: '🔢', title: 'عدد الآيات', limitText: '10 أسئلة', desc: 'كم آية في السورة؟' },
+            { id: 'juz', icon: '📚', title: 'أجزاء المصحف', limitText: '10 أسئلة', desc: 'في أي جزء تقع السورة؟' },
+            { id: 'count', icon: '✍️', title: 'عدّد لي', limitText: '30 ث / سؤال', desc: 'كتابة من القرآن أو السيرة' }
         ];
         const GAME_IDS = GAMES_META.map(g => g.id);
 
-        // قاموس توحيد الأسماء لمنع احتساب اللقب والاسم عنصرين
         const CANON_MAP = new Map([
             ['ابو بكر', 'abu_bakr'], ['الصديق', 'abu_bakr'], ['ابو بكر الصديق', 'abu_bakr'],
             ['عمر', 'umar'], ['عمر بن الخطاب', 'umar'], ['الفاروق', 'umar'],
@@ -130,8 +134,10 @@
         }
 
         const COUNT_CHALLENGES = [
-            { id: 'amma_10', prompt: 'عدّد 10 سور من جزء عم', targetCount: 10, source: 'المصحف الشريف - جزء عم', accepted: QURAN_SURAHS.filter(s => s.juzStart === 30).map(s => s.name) },
+            { id: 'amma_10', prompt: 'عدّد 10 سور من جزء عم (مفصولة بفاصلة أو سطر)', targetCount: 10, source: 'المصحف الشريف - جزء عم', accepted: QURAN_SURAHS.filter(s => s.juzStart === 30).map(s => s.name) },
+            { id: 'tabarak_5', prompt: 'عدّد 5 سور من جزء تبارك (الجزء 29)', targetCount: 5, source: 'المصحف الشريف - جزء تبارك', accepted: QURAN_SURAHS.filter(s => s.juzStart === 29).map(s => s.name) },
             { id: 'mubasharoon_5', prompt: 'عدّد 5 من العشرة المبشرين بالجنة', targetCount: 5, source: 'مسند أحمد وسنن الترمذي', accepted: ['أبو بكر','الصديق','عمر','عثمان','علي','طلحة','الزبير','عبد الرحمن بن عوف','سعد بن أبي وقاص','سعيد بن زيد','أبو عبيدة'] },
+            { id: 'wives_5', prompt: 'عدّد 5 من أمهات المؤمنين (زوجات النبي ﷺ)', targetCount: 5, source: 'كتب السيرة والحديث الصحيحة', accepted: ['خديجة','سودة','عائشة','حفصة','زينب بنت جحش','زينب بنت خزيمة','أم سلمة','جويرية','أم حبيبة','صفية','ميمونة'] },
             { id: 'ghazawat_4', prompt: 'عدّد 4 من غزوات النبي ﷺ', targetCount: 4, source: 'صحيح البخاري والسيرة', accepted: ['بدر','أحد','الخندق','الأحزاب','خيبر','فتح مكة','حنين','تبوك'] },
             { id: 'four_caliphs', prompt: 'عدّد الخلفاء الراشدين الأربعة', targetCount: 4, source: 'سنن أبي داود والترمذي', accepted: ['أبو بكر','الصديق','عمر','عثمان','علي'] }
         ];
@@ -146,41 +152,32 @@
         let state = {
             settings: structuredClone(DEFAULT_SETTINGS),
             students: [],
-            auth: { token: null, role: null, studentId: null },
             session: null,
-            studentTab: 'today',
             adminTab: 'daily',
+            studentTab: 'today',
             adminDate: getDateStr(0),
             selectedPlanStudentId: '',
             activeGame: null,
-            cloudStatus: 'offline'
+            cloudStatus: 'syncing'
         };
 
-        function headers() {
-            const h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' };
-            if (state.auth.token) h['Authorization'] = `Bearer ${state.auth.token}`;
-            return h;
-        }
+        let gameTimerInterval = null;
+        let gameState = {
+            score: 0, questionCount: 0, maxQuestions: 10,
+            question: null, feedback: '',
+            orderItems: [], orderSelected: [], orderRound: 0, maxOrderRounds: 5,
+            memCards: [], memFlipped: [], memMoves: 0, memLock: false, memTimer: 90,
+            usedKeys: new Set(),
+            countPool: [], countIndex: 0, countCurrent: null, countTimer: 30, countRounds: 0, maxCountRounds: 3
+        };
 
-        async function signInSupabase(email, password) {
-            const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-                method: 'POST',
-                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-            if (!res.ok) throw new Error('فشل تسجيل الدخول في Supabase Auth');
-            const data = await res.json();
-            state.auth.token = data.access_token;
-            const pRes = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_profiles?user_id=eq.${encodeURIComponent(data.user.id)}&select=role,student_id`, { headers: headers() });
-            if (pRes.ok) {
-                const rows = await pRes.json();
-                if (rows[0]) { state.auth.role = rows[0].role; state.auth.studentId = rows[0].student_id; }
-            }
-        }
+        function stopGameTimer() { if (gameTimerInterval) { clearInterval(gameTimerInterval); gameTimerInterval = null; } }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
         function ensureStudent(s) {
             if (!s.dailyLogs) s.dailyLogs = {};
             if (!s.gameScores) s.gameScores = Object.fromEntries(GAME_IDS.map(id => [id, 0]));
+            GAME_IDS.forEach(id => { s.gameScores[id] = Number(s.gameScores[id]) || 0; });
             if (!s.plan) s.plan = { revFrom:'', revTo:'', linkFrom:'', linkTo:'' };
             if (!s.planProgress) s.planProgress = { revIndex:0, linkIndex:0 };
             if (!s.usedQuestions) s.usedQuestions = {};
@@ -195,6 +192,11 @@
             return s.dailyLogs[dateStr];
         }
 
+        function getTotalGameScore(s) {
+            ensureStudent(s);
+            return GAME_IDS.reduce((sum, id) => sum + (Number(s.gameScores[id]) || 0), 0);
+        }
+
         function recomputeStreakOnSubmit(s, dateStr) {
             const hasRevPlan = Boolean(s.plan?.revFrom && s.plan?.revTo);
             const hasLinkPlan = Boolean(s.plan?.linkFrom && s.plan?.linkTo);
@@ -203,8 +205,7 @@
             const linkOk = !hasLinkPlan || Boolean(log.rabt?.done);
             if (!(hasRevPlan || hasLinkPlan) || !(revOk && linkOk)) return;
 
-            const yesterday = getDateStr(-1);
-            const yLog = s.dailyLogs[yesterday];
+            const yLog = s.dailyLogs[getDateStr(-1)];
             const yOk = yLog && (!hasRevPlan || yLog.review?.done) && (!hasLinkPlan || yLog.rabt?.done);
             if (log.streakCounted) return;
             s.streak = yOk ? (s.streak + 1) : 1;
@@ -212,40 +213,48 @@
         }
 
         function checkMissedStreakReset(s) {
-            const today = getDateStr(0);
-            const y = getDateStr(-1);
-            if (s.streak > 0 && !s.dailyLogs[today]?.review?.done && !s.dailyLogs[y]?.review?.done) {
-                s.streak = 0;
-            }
+            const today = getDateStr(0), y = getDateStr(-1);
+            if (s.streak > 0 && !s.dailyLogs[today]?.review?.done && !s.dailyLogs[y]?.review?.done) s.streak = 0;
+        }
+
+        function saveLocal() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students })); } catch (e) {}
         }
 
         async function saveSettingsCloud() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students }));
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?on_conflict=id`, {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify([{ id: 'main', data: state.settings, updated_at: new Date().toISOString() }])
-            });
-            state.cloudStatus = res.ok ? 'synced' : 'error';
-            if (!res.ok) toast('تعذر مزامنة الإعدادات (تحقق من صلاحيات RLS)', 'error');
+            saveLocal();
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?on_conflict=id`, {
+                    method: 'POST', headers: SUPABASE_HEADERS,
+                    body: JSON.stringify([{ id: 'main', data: state.settings, updated_at: new Date().toISOString() }])
+                });
+                state.cloudStatus = res.ok ? 'synced' : 'error';
+                if (!res.ok) toast('تعذر مزامنة الإعدادات مع السحابة', 'error');
+            } catch (e) { state.cloudStatus = 'error'; }
         }
 
         async function saveStudentCloud(st) {
             ensureStudent(st);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students }));
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?on_conflict=id`, {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify([{ id: st.id, data: st, updated_at: new Date().toISOString() }])
-            });
-            state.cloudStatus = res.ok ? 'synced' : 'error';
-            if (!res.ok) toast('تعذر حفظ سجل الطالب (تحقق من RLS)', 'error');
+            saveLocal();
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?on_conflict=id`, {
+                    method: 'POST', headers: SUPABASE_HEADERS,
+                    body: JSON.stringify([{ id: st.id, data: st, updated_at: new Date().toISOString() }])
+                });
+                state.cloudStatus = res.ok ? 'synced' : 'error';
+                if (!res.ok) toast('تعذر مزامنة سجل الطالب مع السحابة', 'error');
+            } catch (e) { state.cloudStatus = 'error'; }
         }
 
         async function deleteStudentCloud(id) {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: headers() });
-            if (!res.ok) return toast('تعذر حذف الطالب من السحابة', 'error');
-            state.students = state.students.filter(s => s.id !== id);
-            toast('تم حذف الطالب', 'warning');
-            render();
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: SUPABASE_HEADERS });
+                if (!res.ok) return toast('تعذر حذف الطالب من السحابة', 'error');
+                state.students = state.students.filter(s => s.id !== id);
+                saveLocal();
+                toast('تم حذف الطالب', 'warning');
+                render();
+            } catch (e) { toast('خطأ في الاتصال', 'error'); }
         }
 
         async function loadData() {
@@ -253,20 +262,20 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) { const p = JSON.parse(raw); state.settings = { ...DEFAULT_SETTINGS, ...(p.settings || {}) }; state.students = (p.students || []).map(ensureStudent); }
             } catch (e) {}
-            if (!state.auth.token) { applyTheme(); return; }
+            applyTheme();
 
             try {
                 const [rSet, rSt] = await Promise.all([
-                    fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?id=eq.main&select=data`, { headers: headers() }),
-                    fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?select=id,data`, { headers: headers() })
+                    fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?id=eq.main&select=data`, { headers: SUPABASE_HEADERS }),
+                    fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?select=id,data`, { headers: SUPABASE_HEADERS })
                 ]);
-                if (!rSet.ok || !rSt.ok) { state.cloudStatus = 'error'; applyTheme(); return; }
+                if (!rSet.ok || !rSt.ok) { state.cloudStatus = 'error'; return; }
                 const sRows = await rSet.json();
                 if (sRows[0]?.data) state.settings = { ...DEFAULT_SETTINGS, ...sRows[0].data };
                 const stRows = await rSt.json();
                 state.students = stRows.map(r => { const s = ensureStudent({ id: r.id, ...r.data }); checkMissedStreakReset(s); return s; });
                 state.cloudStatus = 'synced';
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students }));
+                saveLocal();
             } catch (e) { state.cloudStatus = 'error'; }
             if (!state.selectedPlanStudentId && state.students.length) state.selectedPlanStudentId = state.students[0].id;
             applyTheme();
@@ -274,7 +283,6 @@
 
         function applyTheme() { document.body.classList.toggle('light-mode', state.settings.mode === 'light'); document.title = state.settings.halaqaName; }
 
-        // إصلاح الإغلاق بعد منتصف الليل (يدعم 05:00 -> 01:00)
         function getClosingStatus() {
             if (state.settings.manualLock === 'open') return { closed: false, text: 'مفتوح يدوياً' };
             if (state.settings.manualLock === 'closed') return { closed: true, text: 'مغلق يدوياً' };
@@ -319,53 +327,352 @@
                             <p class="text-sm text-muted">${c.closed ? '🔒 ' : '🟢 '}${escapeHtml(c.text)}</p>
                         </div>
                         <div class="app-card rounded-2xl p-6">
-                            <form onsubmit="handleAuthLogin(event)" class="space-y-4">
-                                <div><label class="block text-sm font-bold mb-1">البريد الإلكتروني (Supabase Auth)</label><input id="auth-email" type="email" required class="app-input w-full rounded-xl px-4 py-3 text-sm"></div>
-                                <div><label class="block text-sm font-bold mb-1">كلمة المرور</label><input id="auth-pass" type="password" required class="app-input w-full rounded-xl px-4 py-3 text-sm"></div>
-                                <button type="submit" class="btn-accent w-full py-3.5 rounded-xl font-bold text-sm">دخول آمن</button>
-                            </form>
+                            ${!state.students.length ? `<div class="text-center text-sm text-muted py-4">لا يوجد طلاب مضافون بعد — افتح أيقونة القفل لإضافة الطلاب وضبط رمز المشرف.</div>` : `
+                            <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-bold mb-1">اسم الطالب</label>
+                                    <select id="st-id" required class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold">
+                                        <option value="">-- اختر اسمك --</option>
+                                        ${state.students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-1">الرمز السري</label>
+                                    <input id="st-pin" type="password" inputmode="numeric" required class="app-input w-full rounded-xl px-4 py-3 text-center text-lg font-bold">
+                                </div>
+                                <button type="submit" class="btn-accent w-full py-3.5 rounded-xl font-bold text-sm">دخول الطالب</button>
+                            </form>`}
                         </div>
                     </div>
                 </div>
-                <footer class="py-3 text-[11px] text-muted max-w-5xl w-full mx-auto">الحالة: ${state.cloudStatus === 'synced' ? '☁️ متصل بقاعدة البيانات' : '⚠️ غير متزامن'}</footer>
+                <footer class="py-3 flex items-center justify-between text-[11px] text-muted max-w-5xl w-full mx-auto">
+                    <span>${state.cloudStatus === 'synced' ? '☁️ متصل بقاعدة البيانات' : '⚠️ غير متزامن'}</span>
+                    <button onclick="openAdminPinModal()" aria-label="دخول المشرف" class="w-8 h-8 rounded-lg flex items-center justify-center opacity-60 hover:opacity-100">🔒</button>
+                </footer>
             </div>`;
         }
 
-        async function handleAuthLogin(e) {
+        function openAdminPinModal() {
+            openModal(`<div class="space-y-4"><div class="flex justify-between"><h3 class="font-extrabold">🔒 دخول المشرف</h3><button onclick="closeModal()" class="text-xs text-muted">إغلاق</button></div><form onsubmit="handleAdminPinLogin(event)" class="space-y-4"><input id="adm-pin" type="password" inputmode="numeric" required autofocus placeholder="رمز المشرف" class="app-input w-full rounded-xl px-4 py-3 text-center text-lg font-bold"><button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">دخول</button></form></div>`);
+        }
+
+        async function handleStudentLogin(e) {
             e.preventDefault();
-            try {
-                await signInSupabase(document.getElementById('auth-email').value.trim(), document.getElementById('auth-pass').value);
-                await loadData();
-                state.session = state.auth.role === 'admin' ? { role: 'admin' } : { role: 'student', id: state.auth.studentId || state.students[0]?.id };
-                toast('تم الدخول بنجاح', 'success');
-                render();
-            } catch (err) { toast(err.message, 'error'); }
+            const id = document.getElementById('st-id').value;
+            const pin = document.getElementById('st-pin').value.trim();
+            await loadData();
+            const st = state.students.find(x => x.id === id);
+            if (!st || st.pin !== pin) return toast('الرمز السري غير صحيح', 'error');
+            state.session = { role: 'student', id: st.id };
+            state.studentTab = 'today'; state.activeGame = null;
+            render();
+        }
+
+        function handleAdminPinLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('adm-pin').value.trim() !== state.settings.adminPin) return toast('رمز المشرف غير صحيح', 'error');
+            closeModal();
+            state.session = { role: 'admin' };
+            state.adminTab = 'daily';
+            render();
         }
 
         function confirmDeleteStudent(id, name) {
             openModal(`<div class="space-y-4"><h3 class="font-extrabold">تأكيد الحذف</h3><p class="text-sm text-muted">هل أنت متأكد من حذف الطالب <strong>${escapeHtml(name)}</strong>؟</p><div class="flex gap-2 justify-end"><button onclick="closeModal()" class="px-4 py-2 rounded-xl app-input text-xs font-bold">إلغاء</button><button onclick="closeModal(); deleteStudentCloud('${escapeHtml(id)}');" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">تأكيد الحذف</button></div></div>`);
         }
 
+        function renderStudentView() {
+            const st = state.students.find(x => x.id === state.session.id);
+            if (!st) { state.session = null; return renderLogin(); }
+            const today = getDateStr(0);
+            const log = getDayLog(st, today);
+            const revDone = Boolean(log.review?.done);
+            const rabtDone = Boolean(log.rabt?.done);
+            const revList = getSurahRangeList(st.plan.revFrom, st.plan.revTo);
+            const linkList = getSurahRangeList(st.plan.linkFrom, st.plan.linkTo);
+            const revIdx = revList.length ? (st.planProgress.revIndex % revList.length) : 0;
+            const linkIdx = linkList.length ? (st.planProgress.linkIndex % linkList.length) : 0;
+
+            return `
+            <header class="border-b border-app p-4 space-y-3" style="background:var(--bg-card);">
+                <div class="max-w-5xl mx-auto flex justify-between items-center">
+                    <div><div class="font-bold">${escapeHtml(st.name)}</div><div class="text-xs text-accent font-bold">الستريك: ${st.streak} • نقاط الألعاب: ${getTotalGameScore(st)}</div></div>
+                    <button onclick="stopGameTimer();state.activeGame=null;state.session=null;render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">خروج</button>
+                </div>
+                <div class="max-w-5xl mx-auto flex gap-2 overflow-x-auto">
+                    ${[['today','تسجيل اليوم'],['games',`الألعاب 🎮 ${revDone?'':'🔒'}`],['streak','الستريك 🔥'],['game_rank','ترتيب الألعاب 🏆']].map(([id,lbl])=>`<button onclick="stopGameTimer();state.activeGame=null;state.studentTab='${id}';render();" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${state.studentTab===id?'btn-accent':'app-input text-muted'}">${lbl}</button>`).join('')}
+                </div>
+            </header>
+            <main class="max-w-5xl w-full mx-auto p-5 space-y-4">
+                ${state.studentTab === 'today' ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="app-card rounded-2xl p-6 space-y-3">
+                            <h2 class="text-lg font-extrabold">المراجعة اليومية</h2>
+                            ${!revList.length ? `<div class="text-sm text-muted">لم يضف المشرف خطة مراجعة بعد.</div>` : revDone ? `<div class="bg-accent-soft rounded-xl p-4 text-sm font-bold">تم الإرسال: ${escapeHtml(log.review.from)} → ${escapeHtml(log.review.to)}</div>` : `
+                            <form onsubmit="submitTask(event,'${escapeHtml(st.id)}','review')" class="space-y-3">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" value="${escapeHtml(revList[revIdx].name)}" disabled class="app-input rounded-xl p-2.5 text-sm font-bold text-accent">
+                                    <select id="rev-to" class="app-input rounded-xl p-2.5 text-sm">${revList.slice(revIdx).map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')}</select>
+                                </div>
+                                <button class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال المراجعة وفتح الألعاب</button>
+                            </form>`}
+                        </div>
+                        <div class="app-card rounded-2xl p-6 space-y-3">
+                            <h2 class="text-lg font-extrabold">الربط اليومي</h2>
+                            ${!linkList.length ? `<div class="text-sm text-muted">لم يضف المشرف خطة ربط بعد.</div>` : rabtDone ? `<div class="bg-accent-soft rounded-xl p-4 text-sm font-bold">تم الإرسال: ${escapeHtml(log.rabt.from)} → ${escapeHtml(log.rabt.to)}</div>` : `
+                            <form onsubmit="submitTask(event,'${escapeHtml(st.id)}','rabt')" class="space-y-3">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" value="${escapeHtml(linkList[linkIdx].name)}" disabled class="app-input rounded-xl p-2.5 text-sm font-bold text-accent">
+                                    <select id="rabt-to" class="app-input rounded-xl p-2.5 text-sm">${linkList.slice(linkIdx).map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')}</select>
+                                </div>
+                                <button class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال الربط</button>
+                            </form>`}
+                        </div>
+                    </div>` : ''}
+                ${state.studentTab === 'games' ? renderStudentGames(st, log) : ''}
+                ${state.studentTab === 'streak' ? renderRank(st, 'streak') : ''}
+                ${state.studentTab === 'game_rank' ? renderRank(st, 'games') : ''}
+            </main>`;
+        }
+
+        function renderRank(current, mode) {
+            const ranked = [...state.students].sort((a,b) => mode === 'games' ? (getTotalGameScore(b)-getTotalGameScore(a)) : (b.streak-a.streak));
+            return `<div class="app-card rounded-2xl p-6 space-y-2.5"><h2 class="text-lg font-extrabold">${mode==='games'?'ترتيب الألعاب 🏆':'ترتيب الستريك 🔥'}</h2>${ranked.map((s,i)=>`<div class="flex justify-between p-3.5 rounded-xl border ${s.id===current.id?'bg-accent-soft border-[var(--accent)]':'border-app'}"><span class="font-bold text-sm">#${i+1} ${escapeHtml(s.name)}</span><span class="font-extrabold text-accent text-sm">${mode==='games'?`${getTotalGameScore(s)} نقطة`:`${s.streak} يوم`}</span></div>`).join('')}</div>`;
+        }
+
+        function renderStudentGames(st, log) {
+            if (!log.review?.done) return `<div class="app-card rounded-2xl p-8 text-center space-y-2"><div class="text-3xl">🔒</div><div class="font-extrabold">أرسل مراجعة اليوم أولاً لفتح الألعاب</div></div>`;
+            if (!state.activeGame) {
+                return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${GAMES_META.map(g => {
+                    const att = log.gameAttempts?.[g.id];
+                    const used = Boolean(att?.played);
+                    return `<div class="app-card rounded-2xl p-5 text-center space-y-2.5 ${used?'opacity-65':''}">
+                        <div class="text-3xl">${g.icon}</div><div class="font-extrabold">${g.title}</div>
+                        <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-soft text-accent">${g.limitText}</div>
+                        <div class="text-xs text-muted">${g.desc}</div>
+                        ${used ? `<div class="rounded-xl py-2 bg-slate-500/20 text-xs font-bold">انتهت محاولة اليوم • ${att.score||0} نقطة</div>` : `<button onclick="startGame('${g.id}')" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold">بدء المحاولة</button>`}
+                    </div>`;
+                }).join('')}</div>`;
+            }
+
+            const exitBtn = `<button onclick="finishAndExitGame(false)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">🚪 خروج وحفظ النتيجة</button>`;
+            if (state.activeGame === 'count') {
+                const c = gameState.countCurrent;
+                return `<div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span>${gameState.countRounds+1}/${gameState.maxCountRounds}</span><span id="game-timer" class="text-amber-400">${gameState.countTimer} ث</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div><div class="text-center font-extrabold text-lg">${escapeHtml(c.prompt)}</div><div class="text-center text-xs text-muted">المصدر: ${escapeHtml(c.source)}</div><form onsubmit="submitCountAnswer(event)" class="space-y-3"><textarea id="count-input" rows="4" required class="app-input w-full rounded-xl p-3 text-sm"></textarea><button class="btn-accent w-full py-3 rounded-xl font-bold text-sm">تحقق واحتسب نقطة</button></form>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${escapeHtml(gameState.feedback)}</div>`:''}</div>`;
+            }
+            if (state.activeGame === 'memory') {
+                return `<div class="app-card rounded-2xl p-6 max-w-2xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span id="game-timer" class="text-amber-400">${gameState.memTimer} ث</span><span>المحاولات: ${gameState.memMoves}</span></div></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-3">${gameState.memCards.map((c,i)=>`<button onclick="flipMemoryCard(${i})" class="h-20 rounded-xl font-bold text-xs app-input">${(c.flipped||c.matched)?escapeHtml(c.label):'❓'}</button>`).join('')}</div></div>`;
+            }
+            if (state.activeGame === 'order') {
+                return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span>جولة ${gameState.orderRound+1}/${gameState.maxOrderRounds}</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div><div class="grid grid-cols-2 gap-3">${gameState.orderItems.map(item=>{const p=gameState.orderSelected.some(x=>x.id===item.id);return `<button ${p?'disabled':''} onclick="pickOrderSurah(${item.id})" class="app-input rounded-xl py-4 font-bold text-sm ${p?'opacity-40':''}">سورة ${escapeHtml(item.name)}</button>`;}).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${escapeHtml(gameState.feedback)}</div>`:''}</div>`;
+            }
+            const q = gameState.question;
+            return `<div class="app-card rounded-2xl p-6 max-w-xl mx-auto space-y-4"><div class="flex justify-between items-center">${exitBtn}<div class="flex gap-3 text-xs font-bold"><span>${gameState.questionCount}/${gameState.maxQuestions}</span><span class="text-accent">النقاط: ${gameState.score}</span></div></div><div class="text-center text-lg font-extrabold">${escapeHtml(q.title)}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${q.options.map(opt=>`<button onclick="answerGame('${escapeHtml(String(opt)).replace(/'/g,"\\'")}')" class="app-input rounded-xl py-3.5 font-bold text-sm">${escapeHtml(String(opt))}</button>`).join('')}</div>${gameState.feedback?`<div class="text-center text-sm font-bold text-accent">${escapeHtml(gameState.feedback)}</div>`:''}</div>`;
+        }
+
+        function startGame(type) {
+            const st = state.students.find(x => x.id === state.session.id);
+            const today = getDateStr(0);
+            const log = getDayLog(st, today);
+            if (!log.review?.done || log.gameAttempts?.[type]?.played) return;
+            log.gameAttempts[type] = { played: true, score: 0, scored: false };
+            saveStudentCloud(st);
+
+            stopGameTimer();
+            state.activeGame = type;
+            gameState.score = 0; gameState.questionCount = 0; gameState.feedback = '';
+            gameState.orderRound = 0; gameState.countRounds = 0;
+            gameState.usedKeys = new Set(st.usedQuestions?.[getDateStr(-1)]?.[type] || []);
+
+            if (type === 'count') { gameState.countPool = [...COUNT_CHALLENGES].sort(()=>Math.random()-0.5); gameState.countIndex = 0; loadNextCountQuestion(); }
+            else if (type === 'memory') setupMemoryGame();
+            else nextGameQuestion();
+            render();
+        }
+
+        async function finishAndExitGame(silent = false) {
+            const type = state.activeGame; if (!type) return;
+            const st = state.students.find(x => x.id === state.session.id);
+            if (st) {
+                const today = getDateStr(0);
+                const log = getDayLog(st, today);
+                const prev = log.gameAttempts[type] || { played: true, score: 0, scored: false };
+                const earned = Number(gameState.score) || 0;
+                if (!prev.scored && earned > 0) {
+                    st.gameScores[type] = (Number(st.gameScores[type]) || 0) + earned;
+                    log.gameAttempts[type] = { played: true, score: earned, scored: true };
+                }
+                if (!st.usedQuestions[today]) st.usedQuestions[today] = {};
+                st.usedQuestions[today][type] = [...gameState.usedKeys];
+                await saveStudentCloud(st);
+            }
+            stopGameTimer(); state.activeGame = null;
+            if (!silent) { toast(`انتهت المحاولة وحُفظت النتيجة (${gameState.score} نقطة)`, 'info'); render(); }
+        }
+
+        function loadNextCountQuestion() {
+            stopGameTimer();
+            if (gameState.countRounds >= gameState.maxCountRounds) { finishAndExitGame(false); return; }
+            const item = gameState.countPool[gameState.countIndex % gameState.countPool.length];
+            gameState.countCurrent = item; gameState.countTimer = 30;
+            gameTimerInterval = setInterval(() => {
+                gameState.countTimer -= 1;
+                const el = document.getElementById('game-timer'); if (el) el.textContent = `${gameState.countTimer} ث`;
+                if (gameState.countTimer <= 0) { stopGameTimer(); gameState.countRounds += 1; gameState.countIndex += 1; loadNextCountQuestion(); render(); }
+            }, 1000);
+        }
+
+        function submitCountAnswer(e) {
+            e.preventDefault();
+            const item = gameState.countCurrent;
+            const raw = document.getElementById('count-input')?.value || '';
+            const canonSet = new Set(raw.split(/[\n،,؛\-]+/).map(canonEntry).filter(Boolean));
+            const validCanon = new Set(item.accepted.map(canonEntry));
+            const hits = [...canonSet].filter(x => validCanon.has(x)).length;
+            if (hits >= item.targetCount) { gameState.score += 1; gameState.feedback = `✅ أحسنت! +1 نقطة`; }
+            else gameState.feedback = `لم يكتمل العدد (${hits}/${item.targetCount})`;
+            gameState.countRounds += 1; gameState.countIndex += 1; loadNextCountQuestion(); render();
+        }
+
+        function setupMemoryGame() {
+            const picked = []; while (picked.length < 6) { const s = QURAN_SURAHS[randInt(0,113)]; if (!picked.some(x=>x.id===s.id)) picked.push(s); }
+            const cards = []; picked.forEach(s => { cards.push({ pairId:s.id, label:`سورة ${s.name}`, flipped:false, matched:false }); cards.push({ pairId:s.id, label:`رقمها: ${s.id}`, flipped:false, matched:false }); });
+            gameState.memCards = cards.sort(()=>Math.random()-0.5); gameState.memFlipped=[]; gameState.memMoves=0; gameState.memLock=false; gameState.memTimer=90;
+            stopGameTimer();
+            gameTimerInterval = setInterval(() => { gameState.memTimer -= 1; const el = document.getElementById('game-timer'); if (el) el.textContent = `${gameState.memTimer} ث`; if (gameState.memTimer <= 0) finishAndExitGame(false); }, 1000);
+        }
+
+        function flipMemoryCard(idx) {
+            if (gameState.memLock) return;
+            const c = gameState.memCards[idx]; if (!c || c.flipped || c.matched) return;
+            c.flipped = true; gameState.memFlipped.push(idx); render();
+            if (gameState.memFlipped.length === 2) {
+                gameState.memMoves += 1; const [i1,i2] = gameState.memFlipped; const c1=gameState.memCards[i1], c2=gameState.memCards[i2];
+                if (c1.pairId === c2.pairId) { c1.matched=c2.matched=true; gameState.memFlipped=[]; if (gameState.memCards.every(x=>x.matched)) { gameState.score = Math.max(5, 20 - Math.floor(gameState.memMoves/2)); finishAndExitGame(false); return; } render(); }
+                else { gameState.memLock = true; setTimeout(() => { c1.flipped=c2.flipped=false; gameState.memFlipped=[]; gameState.memLock=false; render(); }, 650); }
+            }
+        }
+
+        function pickOrderSurah(id) {
+            if (gameState.orderSelected.some(x=>x.id===id)) return;
+            gameState.orderSelected.push(gameState.orderItems.find(x=>x.id===id));
+            if (gameState.orderSelected.length === 4) {
+                const sorted = [...gameState.orderItems].sort((a,b)=>a.id-b.id).map(x=>x.id);
+                const chosen = gameState.orderSelected.map(x=>x.id);
+                if (sorted.every((v,i)=>v===chosen[i])) { gameState.score += 1; gameState.feedback = '✅ ترتيب صحيح!'; }
+                else gameState.feedback = '❌ ترتيب غير صحيح';
+                gameState.orderRound += 1;
+                if (gameState.orderRound >= gameState.maxOrderRounds) { finishAndExitGame(false); return; }
+                nextGameQuestion();
+            }
+            render();
+        }
+
+        function pickUniqueSurah(maxId = 114) {
+            const pool = QURAN_SURAHS.filter(s => s.id <= maxId);
+            const unused = pool.filter(s => !gameState.usedKeys.has(s.id));
+            const list = unused.length ? unused : pool;
+            const s = list[randInt(0, list.length - 1)];
+            gameState.usedKeys.add(s.id);
+            return s;
+        }
+
+        function nextGameQuestion() {
+            const type = state.activeGame;
+            if (type === 'order') {
+                const m = new Map(); while (m.size < 4) { const s = pickUniqueSurah(114); m.set(s.id, s); }
+                gameState.orderItems = [...m.values()].sort(()=>Math.random()-0.5); gameState.orderSelected = []; return;
+            }
+            if (gameState.questionCount >= gameState.maxQuestions) { finishAndExitGame(false); return; }
+            gameState.questionCount += 1;
+            if (type === 'next') {
+                const s = pickUniqueSurah(113); const answer = QURAN_SURAHS[s.id].name;
+                const opts = new Set([answer]); while (opts.size < 4) opts.add(QURAN_SURAHS[randInt(0,113)].name);
+                gameState.question = { title:`ما السورة التي تأتي بعد "${s.name}"؟`, answer, options:[...opts].sort(()=>Math.random()-0.5) };
+            } else if (type === 'type') {
+                const s = pickUniqueSurah(114);
+                gameState.question = { title:`سورة "${s.name}" هي:`, answer:s.type, options:['مكية','مدنية'] };
+            } else if (type === 'tf') {
+                const s = pickUniqueSurah(114); const isTrue = Math.random() > 0.5;
+                gameState.question = { title:`سورة "${s.name}" سورة ${isTrue?s.type:(s.type==='مكية'?'مدنية':'مكية')} — صح أم خطأ؟`, answer:isTrue?'صح':'خطأ', options:['صح','خطأ'] };
+            } else if (type === 'ayahs') {
+                const s = pickUniqueSurah(114); const answer = String(s.ayahs); const opts = new Set([answer]);
+                while (opts.size < 4) opts.add(String(QURAN_SURAHS[randInt(0,113)].ayahs));
+                gameState.question = { title:`كم عدد آيات سورة "${s.name}"؟`, answer, options:[...opts].sort(()=>Math.random()-0.5) };
+            } else if (type === 'juz') {
+                const s = pickUniqueSurah(114); const opts = new Set([`الجزء ${s.juzStart}`]);
+                while (opts.size < 4) opts.add(`الجزء ${randInt(1,30)}`);
+                gameState.question = { title:`في أي جزء تقع سورة "${s.name}"؟`, answer:`__RANGE__:${s.juzStart}:${s.juzEnd}`, options:[...opts].sort(()=>Math.random()-0.5) };
+            } else {
+                const s = pickUniqueSurah(114); const answer = String(s.id); const opts = new Set([answer]);
+                while (opts.size < 4) opts.add(String(randInt(1,114)));
+                gameState.question = { title:`ما رقم ترتيب سورة "${s.name}"؟`, answer, options:[...opts].sort(()=>Math.random()-0.5) };
+            }
+        }
+
+        function answerGame(chosen) {
+            const ans = String(gameState.question.answer);
+            let ok = chosen === ans;
+            if (ans.startsWith('__RANGE__:')) {
+                const [, a, b] = ans.split(':').map(Number);
+                const num = Number(chosen.replace('الجزء ', ''));
+                ok = num >= a && num <= b;
+            }
+            if (ok) { gameState.score += 1; gameState.feedback = '✅ أحسنت!'; }
+            else gameState.feedback = `❌ إجابة غير صحيحة`;
+            nextGameQuestion(); render();
+        }
+
+        async function submitTask(e, id, type) {
+            e.preventDefault();
+            if (getClosingStatus().closed) return toast('التسجيل مغلق حالياً', 'error');
+            const st = state.students.find(x => x.id === id);
+            const today = getDateStr(0);
+            const log = getDayLog(st, today);
+            if (log[type]?.done) return;
+            const isRev = type === 'review';
+            const list = getSurahRangeList(isRev ? st.plan.revFrom : st.plan.linkFrom, isRev ? st.plan.revTo : st.plan.linkTo);
+            const idxKey = isRev ? 'revIndex' : 'linkIndex';
+            const idx = st.planProgress[idxKey] % list.length;
+            const from = list[idx].name;
+            const to = document.getElementById(`${isRev?'rev':'rabt'}-to`).value;
+            const toIdx = list.findIndex(s => s.name === to);
+            st.planProgress[idxKey] = (toIdx + 1) >= list.length ? 0 : (toIdx + 1);
+            log[type] = { from, to, done: true };
+            recomputeStreakOnSubmit(st, today);
+            await saveStudentCloud(st);
+            toast(isRev ? 'تم إرسال المراجعة وفُتحت الألعاب!' : 'تم إرسال الربط!', 'success');
+            render();
+        }
+
         function renderAdminView() {
             const dStr = state.adminDate || getDateStr(0);
             const sel = state.students.find(s => s.id === state.selectedPlanStudentId) || state.students[0];
             return `
-            <header class="border-b border-app p-4 flex justify-between items-center" style="background:var(--bg-card);">
+            <header class="border-b border-app p-4 flex flex-wrap justify-between items-center gap-2" style="background:var(--bg-card);">
                 <div class="font-extrabold font-title">${escapeHtml(state.settings.halaqaName)}</div>
                 <div class="flex gap-2">
-                    <button onclick="state.adminTab='daily';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab==='daily'?'btn-accent':'app-input'}">المتابعة</button>
-                    <button onclick="state.adminTab='plans';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab==='plans'?'btn-accent':'app-input'}">الخطط</button>
-                    <button onclick="state.adminTab='students';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab==='students'?'btn-accent':'app-input'}">الطلاب</button>
-                    <button onclick="state.adminTab='settings';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab==='settings'?'btn-accent':'app-input'}">الإعدادات</button>
-                    <button onclick="state.auth={token:null};state.session=null;render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">خروج</button>
+                    ${[['daily','المتابعة'],['plans','الخطط'],['students','الطلاب'],['settings','الإعدادات']].map(([id,l])=>`<button onclick="state.adminTab='${id}';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminTab===id?'btn-accent':'app-input'}">${l}</button>`).join('')}
+                    <button onclick="state.session=null;render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-app">خروج</button>
                 </div>
             </header>
             <main class="max-w-6xl w-full mx-auto p-5 space-y-5">
-                ${state.adminTab==='daily' ? `<div class="app-card rounded-2xl overflow-x-auto"><table class="w-full text-right text-sm"><thead style="background:var(--bg-card-alt);"><tr><th class="p-3">الطالب</th><th class="p-3">المراجعة</th><th class="p-3">الربط</th><th class="p-3">الستريك</th></tr></thead><tbody>${state.students.map(s=>{const l=getDayLog(s,dStr);return `<tr><td class="p-3 font-bold">${escapeHtml(s.name)}</td><td class="p-3">${l.review?.done?`${escapeHtml(l.review.from)} → ${escapeHtml(l.review.to)}`:'—'}</td><td class="p-3">${l.rabt?.done?`${escapeHtml(l.rabt.from)} → ${escapeHtml(l.rabt.to)}`:'—'}</td><td class="p-3 text-accent font-bold">${s.streak}</td></tr>`;}).join('')}</tbody></table></div>` : ''}
-                ${state.adminTab==='plans' && sel ? `<form onsubmit="savePlanSelective(event,'${escapeHtml(sel.id)}')" class="app-card rounded-2xl p-6 max-w-xl space-y-3"><div class="font-bold">خطة: ${escapeHtml(sel.name)}</div><div class="grid grid-cols-2 gap-2"><select id="p-rf" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.revFrom===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-rt" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.revTo===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-lf" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.linkFrom===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-lt" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.linkTo===x.name?'selected':''}>${x.name}</option>`).join('')}</select></div><button class="btn-accent w-full py-2.5 rounded-xl font-bold text-sm">حفظ التغييرات فقط</button></form>` : ''}
-                ${state.adminTab==='students' ? `<div class="app-card rounded-2xl overflow-x-auto"><table class="w-full text-right text-sm"><tbody>${state.students.map(s=>`<tr><td class="p-3 font-bold">${escapeHtml(s.name)}</td><td class="p-3"><button onclick="confirmDeleteStudent('${escapeHtml(s.id)}','${escapeHtml(s.name)}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}</tbody></table></div>` : ''}
-                ${state.adminTab==='settings' ? `<form onsubmit="saveSettingsForm(event)" class="app-card rounded-2xl p-6 max-w-xl space-y-3"><input id="set-name" class="app-input w-full rounded-xl p-2.5" value="${escapeHtml(state.settings.halaqaName)}"><div class="grid grid-cols-2 gap-2"><input id="set-open" type="time" class="app-input rounded-xl p-2.5" value="${escapeHtml(state.settings.openTime)}"><input id="set-close" type="time" class="app-input rounded-xl p-2.5" value="${escapeHtml(state.settings.closingTime)}"></div><select id="set-mode" class="app-input w-full rounded-xl p-2.5"><option value="dark" ${state.settings.mode==='dark'?'selected':''}>داكن</option><option value="light" ${state.settings.mode==='light'?'selected':''}>فاتح</option></select><button class="btn-accent w-full py-2.5 rounded-xl font-bold text-sm">حفظ الإعدادات</button></form>` : ''}
+                ${state.adminTab==='daily' ? `<div class="app-card rounded-2xl overflow-x-auto"><table class="w-full text-right text-sm"><thead style="background:var(--bg-card-alt);"><tr><th class="p-3">الطالب</th><th class="p-3">المراجعة</th><th class="p-3">الربط</th><th class="p-3">نقاط الألعاب</th><th class="p-3">الستريك</th></tr></thead><tbody>${state.students.map(s=>{const l=getDayLog(s,dStr);return `<tr><td class="p-3 font-bold">${escapeHtml(s.name)}</td><td class="p-3">${l.review?.done?`${escapeHtml(l.review.from)} → ${escapeHtml(l.review.to)}`:'—'}</td><td class="p-3">${l.rabt?.done?`${escapeHtml(l.rabt.from)} → ${escapeHtml(l.rabt.to)}`:'—'}</td><td class="p-3 font-bold">${getTotalGameScore(s)}</td><td class="p-3 text-accent font-bold">${s.streak}</td></tr>`;}).join('')}</tbody></table></div>` : ''}
+                ${state.adminTab==='plans' ? (sel ? `<div class="space-y-4"><form onsubmit="savePlanSelective(event,'${escapeHtml(sel.id)}')" class="app-card rounded-2xl p-6 max-w-xl space-y-3"><select onchange="state.selectedPlanStudentId=this.value;render();" class="app-input w-full rounded-xl p-2.5 font-bold">${state.students.map(s=>`<option value="${escapeHtml(s.id)}" ${s.id===sel.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}</select><div class="grid grid-cols-2 gap-2"><select id="p-rf" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.revFrom===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-rt" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.revTo===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-lf" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.linkFrom===x.name?'selected':''}>${x.name}</option>`).join('')}</select><select id="p-lt" class="app-input rounded-xl p-2"><option value="">--</option>${QURAN_SURAHS.map(x=>`<option value="${x.name}" ${sel.plan.linkTo===x.name?'selected':''}>${x.name}</option>`).join('')}</select></div><button class="btn-accent w-full py-2.5 rounded-xl font-bold text-sm">حفظ التغييرات فقط</button></form><div class="app-card rounded-2xl p-5"><div class="font-extrabold mb-2">الخطط المضافة</div><table class="w-full text-right text-sm"><tbody>${state.students.map(s=>`<tr><td class="p-2 font-bold">${escapeHtml(s.name)}</td><td class="p-2">مراجعة: ${escapeHtml(s.plan.revFrom||'—')} → ${escapeHtml(s.plan.revTo||'—')}</td><td class="p-2">ربط: ${escapeHtml(s.plan.linkFrom||'—')} → ${escapeHtml(s.plan.linkTo||'—')}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="app-card rounded-2xl p-6 text-sm text-muted">أضف طلاباً أولاً.</div>`) : ''}
+                ${state.adminTab==='students' ? `<div class="space-y-4"><form onsubmit="addStudent(event)" class="app-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3"><input id="ns-name" required placeholder="اسم الطالب" class="app-input rounded-xl p-2.5 text-sm"><input id="ns-pin" inputmode="numeric" required placeholder="رمز الطالب" class="app-input rounded-xl p-2.5 text-sm text-center font-bold"><button class="btn-accent rounded-xl p-2.5 font-bold text-sm">+ إضافة</button></form><div class="app-card rounded-2xl overflow-x-auto"><table class="w-full text-right text-sm"><tbody>${state.students.map(s=>`<tr><td class="p-3 font-bold">${escapeHtml(s.name)}</td><td class="p-3 font-mono text-accent">${escapeHtml(s.pin)}</td><td class="p-3"><button onclick="confirmDeleteStudent('${escapeHtml(s.id)}','${escapeHtml(s.name)}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}</tbody></table></div></div>` : ''}
+                ${state.adminTab==='settings' ? `<form onsubmit="saveSettingsForm(event)" class="app-card rounded-2xl p-6 max-w-xl space-y-3"><input id="set-name" class="app-input w-full rounded-xl p-2.5" value="${escapeHtml(state.settings.halaqaName)}"><div class="grid grid-cols-2 gap-2"><input id="set-open" type="time" class="app-input rounded-xl p-2.5" value="${escapeHtml(state.settings.openTime)}"><input id="set-close" type="time" class="app-input rounded-xl p-2.5" value="${escapeHtml(state.settings.closingTime)}"></div><div class="grid grid-cols-2 gap-2"><select id="set-mode" class="app-input rounded-xl p-2.5"><option value="dark" ${state.settings.mode==='dark'?'selected':''}>داكن</option><option value="light" ${state.settings.mode==='light'?'selected':''}>فاتح</option></select><input id="set-pin" class="app-input rounded-xl p-2.5 text-center font-bold" value="${escapeHtml(state.settings.adminPin)}" placeholder="رمز المشرف"></div><button class="btn-accent w-full py-2.5 rounded-xl font-bold text-sm">حفظ الإعدادات</button></form>` : ''}
             </main>`;
+        }
+
+        async function addStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('ns-name').value.trim(), pin = document.getElementById('ns-pin').value.trim();
+            const st = ensureStudent({ id: 's-'+Date.now(), name, pin, streak: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: Object.fromEntries(GAME_IDS.map(id=>[id,0])), dailyLogs: {}, usedQuestions: {} });
+            state.students.push(st);
+            if (!state.selectedPlanStudentId) state.selectedPlanStudentId = st.id;
+            await saveStudentCloud(st);
+            toast(`تمت إضافة ${name}`, 'success');
+            render();
         }
 
         async function savePlanSelective(e, id) {
@@ -377,7 +684,8 @@
             if (nLink.linkFrom !== st.plan.linkFrom || nLink.linkTo !== st.plan.linkTo) st.planProgress.linkIndex = 0;
             st.plan = { ...nRev, ...nLink };
             await saveStudentCloud(st);
-            toast('تم حفظ الخطة وتصفير المتغير فقط', 'success');
+            toast('تم حفظ الخطة', 'success');
+            render();
         }
 
         async function saveSettingsForm(e) {
@@ -386,34 +694,16 @@
             state.settings.openTime = document.getElementById('set-open').value;
             state.settings.closingTime = document.getElementById('set-close').value;
             state.settings.mode = document.getElementById('set-mode').value;
+            state.settings.adminPin = document.getElementById('set-pin').value.trim() || '1234';
             applyTheme();
             await saveSettingsCloud();
             toast('تم حفظ الإعدادات', 'success');
         }
 
-        // لعبة السورة التالية تستبعد الناس (114)
-        function nextSurahQuestion() {
-            const candidates = QURAN_SURAHS.filter(s => s.id < 114);
-            const s = candidates[Math.floor(Math.random() * candidates.length)];
-            return { title: `ما السورة التي تأتي بعد "${s.name}"؟`, answer: QURAN_SURAHS[s.id].name };
-        }
-
-        // لعبة عدّد لي بالأسماء الموحدة
-        function scoreCountGame(challenge, rawText) {
-            const canonSet = new Set(rawText.split(/[\n،,؛\-]+/).map(canonEntry).filter(Boolean));
-            const validCanon = new Set(challenge.accepted.map(canonEntry));
-            const hits = [...canonSet].filter(x => validCanon.has(x)).length;
-            return { hits, passed: hits >= challenge.targetCount };
-        }
-
-        // سؤال الأجزاء يقبل نطاق السورة (مثلاً البقرة 1..3)
-        function checkJuzAnswer(surah, chosenJuz) {
-            return chosenJuz >= surah.juzStart && chosenJuz <= surah.juzEnd;
-        }
-
         function render() {
             const root = document.getElementById('app');
             if (!state.session) root.innerHTML = renderLogin();
+            else if (state.session.role === 'student') root.innerHTML = renderStudentView();
             else root.innerHTML = renderAdminView();
         }
 
