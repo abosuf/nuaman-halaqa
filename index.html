@@ -238,6 +238,34 @@
             student.totalCompletedDays = completedDays;
         }
 
+        // شارة مطابقة التسميع مع الزميل في نفس اليوم
+        function getMatchBadge(student, type, dateStr) {
+            const log = getDayLog(student, dateStr);
+            const entry = log?.[type];
+            if (!entry?.done || !entry.listenerId) return '';
+
+            const listener = state.students.find(x => x.id === entry.listenerId);
+            if (!listener) return '';
+
+            const listenerEntry = getDayLog(listener, dateStr)?.[type];
+            if (!listenerEntry?.done) {
+                return `<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-muted">⏳ بانتظار تسجيل ${listener.name}</span>`;
+            }
+
+            const sameRange = entry.from === listenerEntry.from && entry.to === listenerEntry.to;
+            const sameErrors = Number(entry.errors) === Number(listenerEntry.errors);
+
+            if (sameRange && sameErrors) {
+                return `<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">✓ متطابق مع ${listener.name}</span>`;
+            }
+
+            const diffs = [];
+            if (!sameRange) diffs.push(`المقدار: ${listenerEntry.from}→${listenerEntry.to}`);
+            if (!sameErrors) diffs.push(`الأخطاء: ${listenerEntry.errors}`);
+
+            return `<span title="${diffs.join(' • ')}" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">⚠️ اختلاف مع ${listener.name} (${diffs.join('، ')})</span>`;
+        }
+
         let state = {
             settings: structuredClone(DEFAULT_SETTINGS),
             students: [],
@@ -861,10 +889,10 @@
                             ${state.students.map(s=>{
                                 const l = getDayLog(s, dStr);
                                 const revHtml = l.review?.done
-                                    ? `${l.review.from} → ${l.review.to} (${l.review.errors})${l.review.listenerName ? `<div class="text-[11px] text-accent">على: ${l.review.listenerName}</div>` : ''}`
+                                    ? `<div>${l.review.from} → ${l.review.to} (${l.review.errors})</div>${l.review.listenerName ? `<div class="text-[11px] text-accent">على: ${l.review.listenerName}</div>` : ''}${getMatchBadge(s, 'review', dStr)}`
                                     : 'لم يُسجل';
                                 const rabtHtml = l.rabt?.done
-                                    ? `${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})${l.rabt.listenerName ? `<div class="text-[11px] text-accent">على: ${l.rabt.listenerName}</div>` : ''}`
+                                    ? `<div>${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})</div>${l.rabt.listenerName ? `<div class="text-[11px] text-accent">على: ${l.rabt.listenerName}</div>` : ''}${getMatchBadge(s, 'rabt', dStr)}`
                                     : 'لم يُسجل';
                                 return `<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5">${revHtml}</td><td class="p-3.5">${rabtHtml}</td><td class="p-3.5 font-bold">${getTotalGameScore(s)}</td><td class="p-3.5 font-bold text-accent">${formatStreakDays(s.streak)}</td></tr>`;
                             }).join('')}
