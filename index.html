@@ -207,6 +207,37 @@
             return GAME_IDS.reduce((sum, id) => sum + (Number(student.gameScores[id]) || 0), 0);
         }
 
+        function getStudentTotalErrors(student) {
+            ensureStudentStructure(student);
+            let total = 0;
+            for (const log of Object.values(student.dailyLogs)) {
+                total += Number(log?.review?.errors) || 0;
+                total += Number(log?.rabt?.errors) || 0;
+            }
+            return total;
+        }
+
+        function recalculateStreak(student) {
+            ensureStudentStructure(student);
+            let streak = 0;
+            let completedDays = 0;
+            for (const log of Object.values(student.dailyLogs)) {
+                if (log?.review?.done && log?.rabt?.done) completedDays += 1;
+            }
+            for (let offset = 0; offset < 365; offset++) {
+                const d = getDateStr(-offset);
+                const log = student.dailyLogs[d];
+                if (log?.review?.done && log?.rabt?.done) {
+                    streak += 1;
+                } else {
+                    if (offset === 0) continue;
+                    break;
+                }
+            }
+            student.streak = streak;
+            student.totalCompletedDays = completedDays;
+        }
+
         let state = {
             settings: structuredClone(DEFAULT_SETTINGS),
             students: [],
@@ -226,20 +257,23 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: state.settings, students: state.students })); } catch (e) {}
         }
 
-        async function syncToSupabase() {
+        async function syncToSupabase(targetStudents = null) {
             saveLocalBackup();
             try {
-                await fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?on_conflict=id`, {
+                const rSet = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_settings?on_conflict=id`, {
                     method: 'POST', headers: SUPABASE_HEADERS,
                     body: JSON.stringify([{ id: 'main', data: state.settings, updated_at: new Date().toISOString() }])
                 });
-                const rows = state.students.map(s => ({ id: s.id, data: ensureStudentStructure(s), updated_at: new Date().toISOString() }));
+                const list = Array.isArray(targetStudents) ? targetStudents : state.students;
+                const rows = list.map(s => ({ id: s.id, data: ensureStudentStructure(s), updated_at: new Date().toISOString() }));
+                let rStOk = true;
                 if (rows.length) {
-                    await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?on_conflict=id`, {
+                    const rSt = await fetch(`${SUPABASE_URL}/rest/v1/halaqa_students?on_conflict=id`, {
                         method: 'POST', headers: SUPABASE_HEADERS, body: JSON.stringify(rows)
                     });
+                    rStOk = rSt.ok;
                 }
-                state.cloudStatus = 'synced';
+                state.cloudStatus = (rSet.ok && rStOk) ? 'synced' : 'offline';
             } catch (e) { state.cloudStatus = 'offline'; }
         }
 
@@ -278,12 +312,20 @@
             applyThemeSettings();
         }
 
-        function saveData() { syncToSupabase(); }
+        function saveData(targetStudents = null) { syncToSupabase(targetStudents); }
 
         function applyThemeSettings() {
             const b = document.body;
             b.setAttribute('data-theme', state.settings.theme || 'emerald');
             b.classList.toggle('light-mode', state.settings.mode === 'light');
+            const fontMap = {
+                cairo: "'Cairo', sans-serif",
+                amiri: "'Amiri', serif",
+                tajawal: "'Tajawal', sans-serif",
+                readex: "'Readex Pro', sans-serif",
+                naskh: "'Noto Naskh Arabic', serif"
+            };
+            document.documentElement.style.setProperty('--title-font', fontMap[state.settings.titleFont] || fontMap.cairo);
             document.title = state.settings.halaqaName;
         }
 
@@ -423,6 +465,18 @@
 
         function switchStudentTab(tab) { if (state.activeGame) finishAndExitGame(true); state.studentTab = tab; render(); }
 
+        function renderListenerSelect(id, currentStudentId, disabled) {
+            const others = state.students.filter(x => x.id !== currentStudentId);
+            return `
+            <div>
+                <label class="block text-xs font-bold mb-1 text-muted">قرأت على (لمطابقة التسميع)</label>
+                <select id="${id}" ${disabled ? 'disabled' : ''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm">
+                    <option value="">-- اختر الطالب الذي سمّعت عليه --</option>
+                    ${others.map(x => `<option value="${x.id}">${x.name}</option>`).join('')}
+                </select>
+            </div>`;
+        }
+
         function renderStudentToday(st, closing) {
             const todayLog = getDayLog(st, getDateStr(0));
             const revDone = Boolean(todayLog.review?.done);
@@ -439,25 +493,35 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="app-card rounded-2xl p-6 space-y-4">
                         <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">المراجعة اليومية</h2><span class="text-xs font-bold text-accent">${revDone ? 'مكتملة ✓' : 'مرة واحدة'}</span></div>
-                        ${!revList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة مراجعة بعد</div>` : revDone ? `<div class="app-input rounded-xl p-4 text-sm">${todayLog.review.from} → ${todayLog.review.to} (أخطاء: ${todayLog.review.errors})</div>` : `
+                        ${!revList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة مراجعة بعد</div>` : revDone ? `
+                            <div class="app-input rounded-xl p-4 text-sm space-y-1">
+                                <div>${todayLog.review.from} → ${todayLog.review.to} (أخطاء: ${todayLog.review.errors})</div>
+                                ${todayLog.review.listenerName ? `<div class="text-xs text-accent">قرأت على: ${todayLog.review.listenerName}</div>` : ''}
+                            </div>` : `
                         <form onsubmit="submitTask(event,'review')" class="space-y-3">
                             <div class="grid grid-cols-2 gap-3">
                                 <input type="text" value="${revList[revIdx].name}" disabled class="app-input rounded-xl px-3 py-2.5 text-sm font-bold text-accent">
                                 <select id="rev-to" ${closing.closed?'disabled':''} class="app-input rounded-xl px-3 py-2.5 text-sm">${revList.slice(revIdx).map(s=>`<option value="${s.name}">${s.name}</option>`).join('')}</select>
                             </div>
-                            <input id="rev-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold">
+                            <input id="rev-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold" placeholder="عدد الأخطاء">
+                            ${renderListenerSelect('rev-listener', st.id, closing.closed)}
                             <button type="submit" ${closing.closed?'disabled':''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال المراجعة وفتح الألعاب</button>
                         </form>`}
                     </div>
                     <div class="app-card rounded-2xl p-6 space-y-4">
                         <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">الربط اليومي</h2><span class="text-xs font-bold text-accent">${rabtDone ? 'مكتمل ✓' : 'مرة واحدة'}</span></div>
-                        ${!linkList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة ربط بعد</div>` : rabtDone ? `<div class="app-input rounded-xl p-4 text-sm">${todayLog.rabt.from} → ${todayLog.rabt.to} (أخطاء: ${todayLog.rabt.errors})</div>` : `
+                        ${!linkList.length ? `<div class="text-xs text-muted">لم يضف المشرف خطة ربط بعد</div>` : rabtDone ? `
+                            <div class="app-input rounded-xl p-4 text-sm space-y-1">
+                                <div>${todayLog.rabt.from} → ${todayLog.rabt.to} (أخطاء: ${todayLog.rabt.errors})</div>
+                                ${todayLog.rabt.listenerName ? `<div class="text-xs text-accent">قرأت على: ${todayLog.rabt.listenerName}</div>` : ''}
+                            </div>` : `
                         <form onsubmit="submitTask(event,'rabt')" class="space-y-3">
                             <div class="grid grid-cols-2 gap-3">
                                 <input type="text" value="${linkList[linkIdx].name}" disabled class="app-input rounded-xl px-3 py-2.5 text-sm font-bold text-accent">
                                 <select id="rabt-to" ${closing.closed?'disabled':''} class="app-input rounded-xl px-3 py-2.5 text-sm">${linkList.slice(linkIdx).map(s=>`<option value="${s.name}">${s.name}</option>`).join('')}</select>
                             </div>
-                            <input id="rabt-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold">
+                            <input id="rabt-errors" type="number" min="0" max="99" value="0" ${closing.closed?'disabled':''} required class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold" placeholder="عدد الأخطاء">
+                            ${renderListenerSelect('rabt-listener', st.id, closing.closed)}
                             <button type="submit" ${closing.closed?'disabled':''} class="btn-accent w-full py-3 rounded-xl font-bold text-sm">إرسال الربط</button>
                         </form>`}
                     </div>
@@ -479,13 +543,15 @@
             const from = list[curIdx].name;
             const to = document.getElementById(`${isRev?'rev':'rabt'}-to`).value;
             const errors = Math.max(0, Number(document.getElementById(`${isRev?'rev':'rabt'}-errors`).value) || 0);
+            const listenerId = document.getElementById(`${isRev?'rev':'rabt'}-listener`)?.value || '';
+            const listenerName = state.students.find(x => x.id === listenerId)?.name || '';
+
             const toIdx = list.findIndex(s => s.name === to);
             st.planProgress[idxKey] = (toIdx + 1) >= list.length ? 0 : (toIdx + 1);
 
-            const wasBoth = Boolean(log.review?.done && log.rabt?.done);
-            log[type] = { from, to, errors, done: true };
-            if (!wasBoth && log.review?.done && log.rabt?.done) { st.streak += 1; st.totalCompletedDays += 1; }
-            saveData();
+            log[type] = { from, to, errors, listenerId, listenerName, done: true };
+            recalculateStreak(st);
+            saveData([st]);
             toast(isRev ? 'تم إرسال المراجعة وفُتحت الألعاب!' : 'تم إرسال الربط!', 'success');
             render();
         }
@@ -581,7 +647,7 @@
             if (log.gameAttempts?.[type]?.played) return toast('انتهت محاولة اليوم لهذه اللعبة', 'warning');
 
             log.gameAttempts[type] = { played: true, score: 0, scored: false, startedAt: new Date().toISOString() };
-            saveData();
+            saveData([st]);
 
             stopGameTimer();
             state.activeGame = type;
@@ -606,14 +672,14 @@
                 const earned = Number(gameState.score) || 0;
                 if (!prev.scored && earned > 0) {
                     st.gameScores[type] = (Number(st.gameScores[type]) || 0) + earned;
-                    log.gameAttempts[type] = { ...prev, played: true, score: earned, scored: true };
+                    log.gameAttempts[type] = { ...prev, played: true, score: earned, scored: true, finishedAt: new Date().toISOString() };
                 } else {
-                    log.gameAttempts[type] = { ...prev, played: true, score: prev.scored ? prev.score : 0 };
+                    log.gameAttempts[type] = { ...prev, played: true, score: prev.scored ? prev.score : 0, finishedAt: new Date().toISOString() };
                 }
                 const today = getDateStr(0);
                 if (!st.usedQuestions[today]) st.usedQuestions[today] = {};
                 st.usedQuestions[today][type] = [...gameState.usedKeys];
-                saveData();
+                saveData([st]);
             }
             stopGameTimer();
             state.activeGame = null;
@@ -792,7 +858,16 @@
                     <table class="w-full text-right text-xs sm:text-sm">
                         <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الطالب</th><th class="p-3.5">المراجعة</th><th class="p-3.5">الربط</th><th class="p-3.5">نقاط الألعاب</th><th class="p-3.5">الستريك</th></tr></thead>
                         <tbody class="divide-y divide-[var(--border-color)]">
-                            ${state.students.map(s=>{const l=getDayLog(s,dStr);return `<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5">${l.review?.done?`${l.review.from} → ${l.review.to} (${l.review.errors})`:'لم يُسجل'}</td><td class="p-3.5">${l.rabt?.done?`${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})`:'لم يُسجل'}</td><td class="p-3.5 font-bold">${getTotalGameScore(s)}</td><td class="p-3.5 font-bold text-accent">${formatStreakDays(s.streak)}</td></tr>`;}).join('')}
+                            ${state.students.map(s=>{
+                                const l = getDayLog(s, dStr);
+                                const revHtml = l.review?.done
+                                    ? `${l.review.from} → ${l.review.to} (${l.review.errors})${l.review.listenerName ? `<div class="text-[11px] text-accent">على: ${l.review.listenerName}</div>` : ''}`
+                                    : 'لم يُسجل';
+                                const rabtHtml = l.rabt?.done
+                                    ? `${l.rabt.from} → ${l.rabt.to} (${l.rabt.errors})${l.rabt.listenerName ? `<div class="text-[11px] text-accent">على: ${l.rabt.listenerName}</div>` : ''}`
+                                    : 'لم يُسجل';
+                                return `<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5">${revHtml}</td><td class="p-3.5">${rabtHtml}</td><td class="p-3.5 font-bold">${getTotalGameScore(s)}</td><td class="p-3.5 font-bold text-accent">${formatStreakDays(s.streak)}</td></tr>`;
+                            }).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -861,7 +936,7 @@
             const st = state.students.find(s=>s.id===id);
             st.plan = { revFrom: document.getElementById('p-rf').value, revTo: document.getElementById('p-rt').value, linkFrom: document.getElementById('p-lf').value, linkTo: document.getElementById('p-lt').value };
             st.planProgress = { revIndex: 0, linkIndex: 0 };
-            saveData(); toast(`تم حفظ خطة ${st.name}`, 'success'); render();
+            saveData([st]); toast(`تم حفظ خطة ${st.name}`, 'success'); render();
         }
 
         function renderAdminStudents() {
@@ -874,9 +949,9 @@
                 </form>
                 <div class="app-card rounded-2xl overflow-x-auto">
                     <table class="w-full text-right text-xs sm:text-sm">
-                        <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الاسم</th><th class="p-3.5">الرمز</th><th class="p-3.5">حذف</th></tr></thead>
+                        <thead style="background:var(--bg-card-alt);" class="text-muted"><tr><th class="p-3.5">الاسم</th><th class="p-3.5">الرمز</th><th class="p-3.5">الأخطاء</th><th class="p-3.5">حذف</th></tr></thead>
                         <tbody class="divide-y divide-[var(--border-color)]">
-                            ${state.students.map(s=>`<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5 font-mono text-accent">${s.pin}</td><td class="p-3.5"><button onclick="deleteStudent('${s.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}
+                            ${state.students.map(s=>`<tr><td class="p-3.5 font-bold">${s.name}</td><td class="p-3.5 font-mono text-accent">${s.pin}</td><td class="p-3.5 font-bold text-amber-400">${getStudentTotalErrors(s)}</td><td class="p-3.5"><button onclick="deleteStudent('${s.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">حذف</button></td></tr>`).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -886,9 +961,10 @@
         function addStudent(e) {
             e.preventDefault();
             const name = document.getElementById('ns-name').value.trim(), pin = document.getElementById('ns-pin').value.trim();
-            state.students.push(ensureStudentStructure({ id: 's-'+Date.now(), name, pin, streak: 0, totalCompletedDays: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: {...DEFAULT_GAME_SCORES}, dailyLogs: {}, usedQuestions: {} }));
+            const newSt = ensureStudentStructure({ id: 's-'+Date.now(), name, pin, streak: 0, totalCompletedDays: 0, plan: { revFrom:'', revTo:'', linkFrom:'', linkTo:'' }, planProgress: { revIndex:0, linkIndex:0 }, gameScores: {...DEFAULT_GAME_SCORES}, dailyLogs: {}, usedQuestions: {} });
+            state.students.push(newSt);
             if (!state.selectedPlanStudentId) state.selectedPlanStudentId = state.students[0].id;
-            saveData(); toast(`تمت إضافة ${name}`, 'success'); render();
+            saveData([newSt]); toast(`تمت إضافة ${name}`, 'success'); render();
         }
 
         function deleteStudent(id) {
@@ -906,8 +982,13 @@
                     <div><label class="block text-xs font-bold mb-1">وقت الفتح</label><input id="set-open" type="time" value="${st.openTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm"></div>
                     <div><label class="block text-xs font-bold mb-1">وقت الإغلاق</label><input id="set-close" type="time" value="${st.closingTime}" class="app-input w-full rounded-xl px-3 py-2 text-sm"></div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div><label class="block text-xs font-bold mb-1">المظهر</label><select id="set-mode" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold"><option value="dark" ${st.mode==='dark'?'selected':''}>داكن</option><option value="light" ${st.mode==='light'?'selected':''}>فاتح</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">اللون</label><select id="set-theme" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold"><option value="emerald" ${st.theme==='emerald'?'selected':''}>زمردي</option><option value="royal" ${st.theme==='royal'?'selected':''}>أزرق</option><option value="navy" ${st.theme==='navy'?'selected':''}>ذهبي</option><option value="purple" ${st.theme==='purple'?'selected':''}>بنفسجي</option><option value="orange" ${st.theme==='orange'?'selected':''}>برتقالي</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">خط العنوان</label><select id="set-font" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold"><option value="cairo" ${st.titleFont==='cairo'?'selected':''}>Cairo</option><option value="amiri" ${st.titleFont==='amiri'?'selected':''}>Amiri</option><option value="tajawal" ${st.titleFont==='tajawal'?'selected':''}>Tajawal</option><option value="readex" ${st.titleFont==='readex'?'selected':''}>Readex Pro</option><option value="naskh" ${st.titleFont==='naskh'?'selected':''}>Noto Naskh</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">حالة القفل</label><select id="set-lock" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold"><option value="auto" ${st.manualLock==='auto'?'selected':''}>تلقائي حسب الوقت</option><option value="open" ${st.manualLock==='open'?'selected':''}>مفتوح يدوياً</option><option value="closed" ${st.manualLock==='closed'?'selected':''}>مغلق يدوياً</option></select></div>
                     <div><label class="block text-xs font-bold mb-1">رمز المشرف</label><input id="set-pin" type="text" value="${st.adminPin}" class="app-input w-full rounded-xl px-3 py-2.5 text-sm text-center font-bold"></div>
                 </div>
                 <button type="submit" class="btn-accent w-full py-3 rounded-xl font-bold text-sm">💾 حفظ ومزامنة</button>
@@ -920,8 +1001,11 @@
             state.settings.openTime = document.getElementById('set-open').value || '05:00';
             state.settings.closingTime = document.getElementById('set-close').value || '00:00';
             state.settings.mode = document.getElementById('set-mode').value;
+            state.settings.theme = document.getElementById('set-theme').value;
+            state.settings.titleFont = document.getElementById('set-font').value;
+            state.settings.manualLock = document.getElementById('set-lock').value;
             state.settings.adminPin = document.getElementById('set-pin').value.trim() || '1234';
-            applyThemeSettings(); saveData(); toast('تم الحفظ والمزامنة', 'success'); render();
+            applyThemeSettings(); saveData([]); toast('تم الحفظ والمزامنة', 'success'); render();
         }
 
         function render() {
